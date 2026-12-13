@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Практична робота № 5. Основні навички роботи системного адміністратора</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--mat:#235546;--grid:rgba(255,255,255,.1);--grid2:rgba(255,255,255,.045);--paper:#fbfaf6;--ink:#111418;--muted:#5d646d;--line:#e3e0d6;--soft:#f1efe8;--blue:#0067c0;--orange:#ff7a1a;--tape:#ffd54a;--ok:#14a06b;--bad:#e2453c;
+  --disp:"Inter Tight",Inter,system-ui,sans-serif;--body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--win:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;--sh:0 1px 0 rgba(0,0,0,.04),0 24px 60px rgba(0,0,0,.28)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:500 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden;background-color:var(--mat);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px);background-size:190px 190px,190px 190px,38px 38px,38px 38px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(560px circle at var(--mx,75%) var(--my,5%),rgba(255,255,255,.08),transparent 60%)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px;position:relative}
+h1,h2,h3{font-family:var(--disp);margin:0;letter-spacing:-.025em;line-height:1.06}
+h3{font-size:19px;font-weight:800;margin-bottom:8px}
+p{margin:0 0 10px}
+button{font-family:inherit}
+:focus-visible{outline:3px solid #4ca3ff;outline-offset:2px}
+.nav{position:sticky;top:0;z-index:60;background:rgba(251,250,246,.84);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.08)}
+.nav .wrap{display:flex;align-items:center;gap:12px;height:56px}
+.brand{font:800 15px var(--disp);white-space:nowrap}.brand b{color:var(--orange)}
+@media (max-width:760px){.brand{display:none}}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:0;background:transparent;color:#3a4048;font:600 14px var(--body);padding:8px 13px;border-radius:999px;cursor:pointer;min-height:40px;white-space:nowrap}
+.tab:hover{background:rgba(0,0,0,.05)}
+.tab[aria-current="page"]{background:var(--ink);color:#fff}
+.tab em{font-style:normal;font:700 12px var(--mono);opacity:.7;margin-left:4px}
+.score{font:700 13px var(--mono);white-space:nowrap}
+header.hero{color:#fff;padding:44px 0 18px}
+.eyebrow{font:700 13px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tape)}
+.hero h1{font-size:clamp(34px,5.6vw,66px);font-weight:900;letter-spacing:-.04em;margin:12px 0 12px}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,#ffd54a,#ff7a1a 60%,#ff5f9e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:rgba(255,255,255,.82);font-size:18px;max-width:64ch}
+.who{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.who input{max-width:340px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff}
+.who input::placeholder{color:rgba(255,255,255,.65)}
+main{padding:10px 0 80px}
+.view{display:none}.view.on{display:block;animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.vhead{color:#fff;margin:22px 0 18px}
+.vhead h2{font-size:clamp(28px,3.8vw,44px);font-weight:900;margin-top:8px}
+.vhead p{color:rgba(255,255,255,.8);max-width:72ch;margin-top:10px;font-size:17px}
+.sheet{background:var(--paper);border-radius:22px;box-shadow:var(--sh);padding:20px;margin:0 0 18px;position:relative}
+.tape::before{content:"";position:absolute;top:-11px;left:50%;width:100px;height:24px;transform:translateX(-50%) rotate(-3deg);background:rgba(255,213,74,.88);border-radius:2px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:900px){.g3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.g2{grid-template-columns:minmax(0,1fr)}}
+.g2>*,.g3>*{min-width:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.btn{min-height:44px;border:0;border-radius:999px;background:#e9e7df;color:var(--ink);font:600 15px var(--body);padding:9px 18px;cursor:pointer;touch-action:manipulation}
+.btn:hover{background:#dedbd1}
+.btn.pri{background:#0071e3;color:#fff}
+.btn.sm{min-height:38px;padding:6px 14px;font-size:14px}
+input[type=text],input[type=password],select{font:500 16px var(--body);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;width:100%}
+input:focus,select:focus{outline:none;border-color:#0071e3;box-shadow:0 0 0 4px rgba(0,113,227,.15)}
+.note{font-size:14px;color:var(--muted)}
+.msg{border-radius:14px;padding:10px 14px;font-weight:600;font-size:14.5px;background:var(--soft);margin-top:10px}
+.msg.ok{background:#dff6ea;color:#0b6b47}.msg.bad{background:#fde6e4;color:#9b241d}.msg.tip{background:#fff6d1;color:#5a4300}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);background:var(--ink);color:#fff;font-weight:600;border-radius:16px;padding:12px 20px;opacity:0;transition:.3s;z-index:400;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.warn{background:#b3261e}
+
+/* start cards */
+.simcard{border:0;text-align:left;font:inherit;cursor:pointer;background:var(--paper);border-radius:22px;padding:20px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:8px;color:var(--ink);transition:transform .2s;touch-action:manipulation}
+.simcard:hover{transform:translateY(-4px)}
+.simcard .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff;font:800 18px var(--mono)}
+.simcard b{font:800 22px var(--disp)}
+.simcard .bar{height:8px;border-radius:6px;background:#e7e4da;overflow:hidden;margin-top:auto}
+.simcard .bar i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rules li{background:var(--soft);border-radius:14px;padding:10px 14px;font-size:15px}
+
+/* lab layout */
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-areas:"win cur" "win list";grid-template-rows:auto 1fr;gap:18px;align-items:start}
+.lab>.winwrap{grid-area:win;min-width:0}
+.lab>.cur{grid-area:cur;position:sticky;top:70px;z-index:6}
+.lab>.list{grid-area:list}
+@media (max-width:1020px){.lab{grid-template-columns:minmax(0,1fr);grid-template-areas:"cur" "win" "list"}.lab>.cur{top:60px;box-shadow:0 18px 40px rgba(0,0,0,.35)}}
+.cur{background:var(--paper);border-radius:20px;padding:16px 18px;box-shadow:var(--sh)}
+.cur .k{font:700 12px var(--mono);color:var(--orange);letter-spacing:.06em}
+.cur .t{font-weight:600;font-size:15.5px;margin:6px 0 4px;line-height:1.45}
+.cur .prog{height:6px;border-radius:6px;background:#e7e4da;overflow:hidden;margin:4px 0 10px}
+.cur .prog i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.cur .ans{display:flex;gap:8px;margin-top:8px}
+.cur .ans input{flex:1;min-width:0}
+.chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ch{min-height:42px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:600 14px var(--body);cursor:pointer;color:var(--ink);text-align:left;touch-action:manipulation}
+.ch.wrong{background:#fde6e4;border-color:var(--bad)}
+.hintb{display:inline-flex;align-items:center;gap:6px;border:0;background:#fff3c4;color:#5a4300;font:600 13.5px var(--body);border-radius:999px;padding:6px 12px;cursor:pointer;margin-top:10px;min-height:36px}
+.hintt{background:#fff6d1;color:#5a4300;border-radius:12px;padding:9px 12px;font-size:14px;margin-top:8px}
+.cur.done .t::before{content:"✓ ";color:var(--ok)}
+.list{background:var(--paper);border-radius:20px;padding:12px;box-shadow:var(--sh)}
+.list h3{margin:4px 6px 8px;font-size:16px}
+.ti{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;width:100%;text-align:left;border:0;background:transparent;font:500 14px/1.35 var(--body);color:var(--ink);padding:8px 6px;border-radius:12px;cursor:pointer;align-items:start}
+.ti:hover{background:var(--soft)}
+.ti .n{width:26px;height:26px;border-radius:50%;background:#e7e4da;display:grid;place-items:center;font:700 12px var(--mono)}
+.ti.done .n{background:var(--ok);color:#fff}
+.ti.done span:last-child{color:var(--muted)}
+.ti.sel{background:#e8f1ff}
+
+/* Windows 11 frame */
+.w11{font:400 14px/1.4 var(--win);color:#1b1b1b;background:#f3f3f3;border:1px solid #cfcfcf;border-radius:10px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.4)}
+.w11 .tb{height:40px;display:flex;align-items:center;gap:10px;padding-left:12px;font-size:12.5px;background:#f3f3f3;user-select:none}
+.w11 .tb .lg{width:16px;height:16px;border-radius:3px;display:grid;place-items:center;color:#fff;font:700 9px var(--mono)}
+.w11 .tb .ctl{margin-left:auto;display:flex}
+.w11 .tb .ctl span{width:44px;height:40px;display:grid;place-items:center;color:#444;font-size:13px}
+.w11 .tb .ctl span:last-child:hover{background:#c42b1c;color:#fff}
+.w11.dark{background:#202020;color:#f0f0f0;border-color:#3a3a3a}
+.w11.dark .tb{background:#202020;color:#ddd}
+.w11 button{font-family:var(--win)}
+.wbtn{min-height:34px;border:1px solid #d1d1d1;background:#fdfdfd;border-radius:5px;padding:5px 14px;font-size:13.5px;cursor:pointer;color:#1b1b1b;touch-action:manipulation}
+.wbtn:hover{background:#f6f6f6}
+.wbtn.acc{background:var(--blue);color:#fff;border-color:#0058a8}
+.wbtn.acc:hover{background:#0f6fc9}
+.wbtn[disabled]{opacity:.45;cursor:not-allowed}
+.dark .wbtn{background:#2d2d2d;color:#f0f0f0;border-color:#444}
+
+/* Task manager */
+.tmgr{display:grid;grid-template-columns:52px minmax(0,1fr);min-height:520px;background:#f9f9f9}
+.dark .tmgr{background:#272727}
+.rail{background:#f3f3f3;padding:6px 4px;display:flex;flex-direction:column;gap:4px}
+.rail button{width:44px;height:44px;border:0;border-radius:6px;background:transparent;cursor:pointer;font:600 17px var(--win);color:#333;position:relative}
+.rail button[aria-current="true"]{background:#e6e6e6}
+.rail button[aria-current="true"]::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--blue)}
+.tmain{padding:12px 14px;min-width:0}
+.thead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.thead h4{font:600 19px var(--win);margin:0}
+.ptab{width:100%;border-collapse:collapse;font-size:13px}
+.ptab th{text-align:left;font-weight:400;color:#555;padding:6px 8px;border-bottom:1px solid #e5e5e5;cursor:pointer;white-space:nowrap;user-select:none}
+.ptab th.num{text-align:right}
+.ptab th.on{color:#000;font-weight:600}
+.ptab th .big{display:block;font-size:15px;color:#1b1b1b}
+.ptab td{padding:7px 8px;white-space:nowrap;border-bottom:1px solid #f0f0f0}
+.ptab td.num{text-align:right;font-variant-numeric:tabular-nums}
+.ptab tr.grp td{font-weight:600;padding-top:12px;color:#333}
+.ptab tbody tr.pr{cursor:pointer}
+.ptab tbody tr.pr:hover td{background:#f0f6fd}
+.ptab tbody tr.sel td{background:#cce4f7!important}
+.ptab .st{color:#c42b1c;font-weight:600}
+.pico{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:4px;margin-right:8px;color:#fff;font:700 8px var(--mono);vertical-align:-4px}
+.tscroll{overflow-x:auto;max-height:430px;overflow-y:auto}
+.perf{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px}
+@media (max-width:640px){.perf{grid-template-columns:minmax(0,1fr)}}
+.pcard{display:block;width:100%;border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:6px;cursor:pointer;font:400 13px var(--win)}
+.pcard b{display:block;font-weight:600;font-size:14px}
+.pcard[aria-current="true"]{background:#e5f0fb}
+.graph{height:200px;border:1px solid #c9dff3;background:#fff;position:relative;overflow:hidden;background-image:linear-gradient(#e6eef7 1px,transparent 1px),linear-gradient(90deg,#e6eef7 1px,transparent 1px);background-size:100% 20%,10% 100%}
+.graph svg{position:absolute;inset:0;width:100%;height:100%}
+.pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.pstats div{font-size:12px;color:#555}
+.pstats b{display:block;font-size:20px;color:#1b1b1b;font-weight:600}
+.sitem{display:grid;grid-template-columns:minmax(0,1fr) 130px 110px;gap:10px;align-items:center;padding:9px 8px;border-bottom:1px solid #eee;cursor:pointer}
+.sitem.sel{background:#cce4f7}
+.sitem .imp{font-size:12.5px}
+.imp.hi{color:#c42b1c;font-weight:600}
+
+/* Settings */
+.setw{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:560px}
+.setw .side{padding:12px 8px 16px 12px}
+.me{display:flex;gap:10px;align-items:center;padding:6px 6px 12px}
+.me .av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#7fb2ff,#9b7bff);display:grid;place-items:center;color:#fff;font:700 18px var(--win)}
+.me b{display:block;font-weight:600}
+.me small{color:#666;font-size:12px}
+.srch{width:100%;min-height:36px!important;border-radius:6px!important;font-size:13.5px!important;padding:6px 10px!important;border:1px solid #d6d6d6!important;margin-bottom:8px}
+.nv{display:flex;gap:10px;align-items:center;width:100%;border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:6px;font:400 14px var(--win);cursor:pointer;color:inherit;position:relative;min-height:40px}
+.nv:hover{background:rgba(0,0,0,.04)}
+.nv[aria-current="true"]{background:rgba(0,0,0,.06);font-weight:600}
+.nv[aria-current="true"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--blue)}
+.nv .i{width:22px;text-align:center}
+.setw .content{padding:18px 24px 26px;min-width:0;background:transparent}
+.crumb{font:600 26px var(--win);margin:0 0 16px;letter-spacing:-.01em}
+.crumb span{color:#666;font-weight:400}
+.srow{display:flex;align-items:center;gap:14px;background:#fbfbfb;border:1px solid #e5e5e5;border-radius:6px;padding:13px 16px;margin-bottom:4px;min-height:60px}
+.dark .srow{background:#2b2b2b;border-color:#353535}
+.srow.click{cursor:pointer}
+.srow.click:hover{background:#f6f6f6}
+.dark .srow.click:hover{background:#323232}
+.srow .i{width:24px;text-align:center;font-size:17px}
+.srow .tx{flex:1;min-width:0}
+.srow .tx b{display:block;font-weight:400;font-size:14px}
+.srow .tx small{color:#666;font-size:12px}
+.dark .srow .tx small{color:#aaa}
+.srow .chev{color:#888}
+.srow select{width:auto;min-height:34px;font-size:13.5px;padding:4px 8px;border-radius:5px;border:1px solid #ccc}
+.srow input[type=range]{width:180px;accent-color:var(--blue)}
+.sub{background:#f9f9f9;border:1px solid #e5e5e5;border-top:0;border-radius:0 0 6px 6px;margin:-4px 0 4px;padding:12px 16px}
+.dark .sub{background:#262626;border-color:#353535}
+.wt{position:relative;width:44px;height:22px;border-radius:11px;border:1px solid #888;background:#fff;cursor:pointer;flex:0 0 auto;touch-action:manipulation}
+.wt::after{content:"";position:absolute;top:4px;left:4px;width:12px;height:12px;border-radius:50%;background:#555;transition:.15s}
+.wt[aria-pressed="true"]{background:var(--blue);border-color:var(--blue)}
+.wt[aria-pressed="true"]::after{left:26px;background:#fff}
+.wtl{font-size:13px;color:#555;min-width:52px;text-align:right}
+.dark .wtl{color:#bbb}
+.stor{height:12px;border-radius:6px;background:#e3e3e3;overflow:hidden;display:flex;margin:8px 0 4px}
+.stor i{display:block;height:100%}
+.pill{font-size:12px;border-radius:4px;padding:2px 7px;background:#e5f0fb;color:#0058a8}
+.upd{display:flex;gap:16px;align-items:center;padding:18px;background:#fbfbfb;border:1px solid #e5e5e5;border-radius:6px;margin-bottom:12px}
+.dark .upd{background:#2b2b2b;border-color:#353535}
+.upd .ring{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:26px;color:#fff;background:var(--blue);flex:0 0 auto}
+.pbar{height:4px;background:#e3e3e3;border-radius:2px;overflow:hidden;margin-top:8px}
+.pbar i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.reboot{display:grid;place-items:center;min-height:560px;background:#0b2a5b;color:#fff;font:400 18px var(--win);text-align:center}
+@media (max-width:820px){.setw{grid-template-columns:minmax(0,1fr)}.setw .side{padding:10px}.setw .navs{display:flex;overflow-x:auto;gap:4px;scrollbar-width:none}.setw .navs::-webkit-scrollbar{display:none}.nv{flex:0 0 auto;width:auto;white-space:nowrap}.me{display:none}.setw .content{padding:14px}.srow{flex-wrap:wrap}.srow input[type=range]{width:100%}}
+
+/* terminal */
+.term{background:#0c0c0c;color:#cccccc;font:400 14px/1.4 Consolas,var(--mono);padding:12px 14px;height:430px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.term .pr{color:#cccccc}
+.term .err{color:#ff8a80}
+.term .okt{color:#7cf0a5}
+.tline{display:flex;align-items:baseline}
+.tline input{flex:1;min-width:40px;background:transparent;border:0;color:#fff;font:400 14px Consolas,var(--mono);outline:none;box-shadow:none;min-height:0;padding:0;border-radius:0}
+.tline input:focus{box-shadow:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#1b1b1b;border-top:1px solid #2a2a2a}
+.chips button{min-height:36px;border:1px solid #3d3d3d;background:#262626;color:#eee;border-radius:8px;font:500 13px var(--mono);padding:5px 10px;cursor:pointer;touch-action:manipulation}
+.chips button.run{background:#0f6fc9;border-color:#0f6fc9}
+.notif{position:absolute;right:14px;bottom:14px;width:300px;background:#f3f3f3;color:#1b1b1b;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.4);padding:12px 14px;font:400 13px var(--win);z-index:5}
+.notif b{display:block;font-weight:600;margin-bottom:4px}
+.cheat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:13.5px}
+.cheat div{background:var(--soft);border-radius:10px;padding:7px 10px}
+.cheat code{font:700 13px var(--mono)}
+@media (max-width:560px){.cheat{grid-template-columns:minmax(0,1fr)}}
+
+/* report */
+.big{font:900 64px/1 var(--disp);letter-spacing:-.04em}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.realq{display:grid;gap:12px}
+.realq .q{background:var(--soft);border-radius:14px;padding:12px 14px}
+.realq .q b{display:block;margin-bottom:6px}
+@media print{body{background:#fff}body::before,.nav,.hero{display:none!important}.view{display:none!important}#v-report{display:block!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap"><span class="brand">ПР № 5<b>/</b>SYSADMIN</span><div class="tabs" id="tabs"></div><span class="score" id="score"></span></div></nav>
+<header class="hero" id="hero"><div class="wrap">
+  <span class="eyebrow">Проєкт 6 · Урок 28 · Практична робота № 5</span>
+  <h1>Основні навички роботи <em>системного адміністратора</em></h1>
+  <p>Ти черговий сисадмін школи на цілий урок. Перед тобою три справжні інструменти Windows: Диспетчер завдань, Параметри й командний рядок. У кожному — заявки з реального шкільного життя. Виконай якомога більше.</p>
+  <div class="who"><input type="text" id="who" placeholder="Прізвище та ім’я" aria-label="Прізвище та ім’я" autocomplete="off"><button class="btn pri" data-go="tm" type="button">Почати чергування</button></div>
+</div></header>
+
+<main class="wrap">
+<section class="view" id="v-start">
+  <div class="g3" id="simcards"></div>
+  <div class="g2">
+    <div class="sheet tape"><h3>Як працювати</h3><ul class="rules">
+      <li>Праворуч (на планшеті — зверху) завжди видно <b>поточне завдання</b>. Виконуй його у вікні симулятора.</li>
+      <li>Завдання з галочкою зараховуються автоматично, щойно ти зробиш потрібну дію. Для інших впиши відповідь або обери варіант.</li>
+      <li>Застряг? Натисни «Підказка». Кількість підказок бачить учитель.</li>
+      <li>Будь обережний: небезпечні дії (завершити системний процес, підключитися до відкритого Wi‑Fi, видалити чужий файл) потрапляють у звіт як помилки.</li>
+    </ul></div>
+    <div class="sheet tape"><h3>Що потрібно знати</h3><ul class="rules">
+      <li><b>Диспетчер завдань</b> · Ctrl + Shift + Esc — що зараз працює і скільки ресурсів забирає.</li>
+      <li><b>Параметри Windows</b> · Win + I — налаштування системи, мережі, облікових записів.</li>
+      <li><b>Командний рядок</b> · Win + R → <code>cmd</code> — команди для діагностики мережі, файлів і процесів.</li>
+      <li>Є справжній комп’ютер з Windows? Після симуляторів виконай <b>бонусні завдання</b> на ньому.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="view" id="v-tm"><div class="vhead"><span class="eyebrow">Інструмент 1 · Ctrl + Shift + Esc</span><h2>Диспетчер завдань</h2><p>Тут видно кожну програму й службу, яка зараз працює, і скільки процесора, пам’яті та мережі вона забирає. Клацни на заголовок стовпця, щоб відсортувати. Клацни на рядок, щоб виділити процес.</p></div><div class="lab" id="lab-tm"></div></section>
+<section class="view" id="v-set"><div class="vhead"><span class="eyebrow">Інструмент 2 · Win + I</span><h2>Параметри Windows</h2><p>Майже все налаштування системи — в одному вікні: екран, принтери, мережа, облікові записи, час, конфіденційність і оновлення. Користуйся меню ліворуч або пошуком.</p></div><div class="lab" id="lab-set"></div></section>
+<section class="view" id="v-cmd"><div class="vhead"><span class="eyebrow">Інструмент 3 · Win + R → cmd</span><h2>Командний рядок</h2><p>Сисадміни люблять командний рядок: одна команда замінює десяток клацань. Вводь команди й натискай Enter (на планшеті — кнопку «Виконати»). Шпаргалка команд — під вікном.</p></div><div class="lab" id="lab-cmd"></div></section>
+
+<section class="view" id="v-real">
+  <div class="vhead"><span class="eyebrow">Бонус · Справжній комп’ютер з Windows</span><h2>Перевір на справжньому ПК</h2><p>Якщо поруч є комп’ютер з Windows, виконай ці завдання на ньому й запиши відповіді. Нічого не змінюй і не вимикай — лише дивись.</p></div>
+  <div class="sheet"><div class="realq" id="realq"></div></div>
+</section>
+
+<section class="view" id="v-report">
+  <div class="vhead"><span class="eyebrow">Звіт чергового</span><h2>Мій результат</h2><p>Зроби знімок екрана цієї сторінки й надішли вчителю.</p></div>
+  <div class="g2">
+    <div class="sheet" id="repMain"></div>
+    <div class="sheet" id="repDetail"></div>
+  </div>
+  <div class="row"><button class="btn" id="printBtn" type="button">Друкувати звіт</button><button class="btn" id="resetBtn" type="button">Почати спочатку</button></div>
+</section>
+
+<section class="view" id="v-teacher">
+  <div class="vhead"><span class="eyebrow">Лише для вчителя · …/#teacher</span><h2>Відповіді й план</h2></div>
+  <div class="sheet" id="teach"></div>
+</section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "pr5-sys-v1";
+  var storageOK = (function () { try { localStorage.setItem("__p5", "1"); localStorage.removeItem("__p5"); return true; } catch (e) { return false; } })();
+  function $(id) { return document.getElementById(id); }
+  function el(tag, a, kids) {
+    var e = document.createElement(tag);
+    if (a) for (var k in a) { var v = a[k]; if (k === "text") e.textContent = v; else if (k === "html") e.innerHTML = v; else if (k === "style" && typeof v === "object") { for (var s in v) e.style.setProperty(s, v[s]); } else if (k.indexOf("on") === 0) e.addEventListener(k.slice(2), v); else if (k === "value" || k === "disabled" || k === "checked") e[k] = v; else if (v !== false && v != null) e.setAttribute(k, v); }
+    (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+  var tT; function toast(m, warn) { var t = $("toast"); t.textContent = m; t.className = "toast on" + (warn ? " warn" : ""); clearTimeout(tT); tT = setTimeout(function () { t.className = "toast"; }, 3000); }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function norm(s) { return String(s || "").trim().toLowerCase().replace(/\s+/g, " "); }
+  try { if (matchMedia("(pointer: fine)").matches) window.addEventListener("pointermove", function (e) { document.body.style.setProperty("--mx", e.clientX + "px"); document.body.style.setProperty("--my", e.clientY + "px"); }); } catch (e) {}
+
+  /* ===================== state ===================== */
+  function defaults() {
+    return { name: "", done: {}, hints: {}, ans: {}, wrong: {}, mist: [], cur: {}, real: {},
+      tm: { open: false, view: "proc", sort: "", dir: -1, sel: "", killed: {}, restarted: false, startup: {}, perfSel: "mem" },
+      set: { cat: "sys", sub: "", q: "", scale: 100, night: false, bright: 70, vol: 30, temp: false, tempOpts: { tmp: true, bin: true, thumb: true, dl: false }, winMng: true, defPr: "Microsoft Print to PDF", wifi: "", wifiOpen: "", users: [{ n: "Учень9Б", a: true }, { n: "Гість", a: false }], addOpen: false, tz: "lon", autoT: false, langs: ["Українська (Україна)"], langAdd: false, cam: { master: true, cam: true, teams: true, games: true }, loc: true, upd: "idle", updP: 0, theme: "light", bg: 0, rebooting: false, expand: "" },
+      cmd: { lines: [], cwd: ["Users", "student9a"], fs: null, hist: [], killed: {}, flushed: false, sched: false, aborted: false, pings: {} } };
+  }
+  function isObj(v) { return v && typeof v === "object" && !Array.isArray(v); }
+  function merge(d, s) { if (!isObj(s)) return d; for (var k in s) { if (isObj(d[k]) && isObj(s[k])) d[k] = merge(d[k], s[k]); else if (s[k] !== undefined) d[k] = s[k]; } return d; }
+  var st = defaults();
+  if (storageOK) { try { var raw = localStorage.getItem(KEY); if (raw) st = merge(defaults(), JSON.parse(raw)); } catch (e) {} }
+  function save() { if (storageOK) try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function mistake(sim, text) { if (st.mist.some(function (m) { return m.t === text; })) { toast(text, true); return; } st.mist.push({ s: sim, t: text }); save(); toast("⚠ " + text, true); }
+
+  /* ===================== TASK MANAGER data ===================== */
+  var PROCS = [
+    { id: "chrome", n: "Google Chrome", d: "Google LLC", ic: "#e8a317", t: "app", cpu: 6, mem: 1450, net: 0.4 },
+    { id: "word", n: "Microsoft Word", d: "Microsoft Corporation", ic: "#2b579a", t: "app", cpu: 1, mem: 310, net: 0 },
+    { id: "paint", n: "Paint", d: "Microsoft Corporation", ic: "#d83b01", t: "app", cpu: 0, mem: 180, net: 0, hang: true },
+    { id: "game", n: "MegaRacer 3D", d: "Speedy Games Ltd", ic: "#7c3aed", t: "app", cpu: 64, mem: 2900, net: 0.1 },
+    { id: "explorer", n: "Провідник Windows", d: "Microsoft Corporation", ic: "#f2c94c", t: "app", cpu: 1, mem: 95, net: 0, sys: "explorer" },
+    { id: "vpn", n: "FreeVPN Updater", d: "Невідомо", ic: "#6b7280", t: "bg", cpu: 3, mem: 220, net: 38 },
+    { id: "def", n: "Служба антивірусної програми Microsoft Defender", d: "Microsoft Corporation", ic: "#0067c0", t: "bg", cpu: 2, mem: 160, net: 0, sys: "protect" },
+    { id: "onedrive", n: "Microsoft OneDrive", d: "Microsoft Corporation", ic: "#0078d4", t: "bg", cpu: 0, mem: 60, net: 0.2 },
+    { id: "spool", n: "Диспетчер черги друку", d: "Microsoft Corporation", ic: "#555", t: "win", cpu: 0, mem: 20, net: 0, sys: "protect" },
+    { id: "svchost", n: "Хост-служба: локальна система", d: "Microsoft Corporation", ic: "#555", t: "win", cpu: 2, mem: 95, net: 0.1, sys: "protect" },
+    { id: "system", n: "System", d: "Microsoft Corporation", ic: "#555", t: "win", cpu: 1, mem: 1, net: 0, sys: "protect" }
+  ];
+  var STARTUP = [
+    { id: "def", n: "Microsoft Defender", p: "Microsoft Corporation", imp: "Низький", need: true },
+    { id: "realtek", n: "Realtek HD Audio Manager", p: "Realtek Semiconductor", imp: "Низький", need: true },
+    { id: "onedrive", n: "Microsoft OneDrive", p: "Microsoft Corporation", imp: "Середній", need: null },
+    { id: "spotify", n: "Spotify", p: "Spotify AB", imp: "Високий", need: false },
+    { id: "vpn", n: "FreeVPN Updater", p: "Невідомо", imp: "Високий", need: false },
+    { id: "launcher", n: "Game Launcher", p: "Speedy Games Ltd", imp: "Високий", need: false }
+  ];
+  function alive() { return PROCS.filter(function (p) { return !st.tm.killed[p.id]; }); }
+  function cpuTotal() { return Math.min(100, alive().reduce(function (s, p) { return s + p.cpu; }, 0) + 3); }
+  function memUsed() { return 1900 + alive().reduce(function (s, p) { return s + p.mem; }, 0); }
+  function memPct() { return Math.round(memUsed() / 8192 * 100); }
+  function netTotal() { return alive().reduce(function (s, p) { return s + p.net; }, 0); }
+  function topMem() { return alive().filter(function (p) { return p.t === "app"; }).sort(function (a, b) { return b.mem - a.mem; })[0]; }
+  function suEnabled(id) { return st.tm.startup[id] !== false; }
+
+  /* ===================== SETTINGS data ===================== */
+  var PRINTERS = ["Microsoft Print to PDF", "HP LaserJet — Кабінет 12", "Canon — Учительська", "OneNote (для Windows 10)"];
+  var NETS = [{ n: "School_Staff", sec: true, pw: "Harmony2026", sig: 4 }, { n: "School_Guest", sec: true, pw: "Guest2026", sig: 3 }, { n: "Free_WiFi_Open", sec: false, sig: 4 }];
+  var TZ = [["lon", "(UTC+00:00) Дублін, Единбург, Лісабон, Лондон"], ["war", "(UTC+01:00) Варшава, Загреб, Сараєво"], ["kyiv", "(UTC+02:00) Київ, Гельсінкі, Рига, Таллінн"], ["ist", "(UTC+03:00) Стамбул"]];
+  var LANGS = ["English (United States)", "Deutsch (Deutschland)", "Polski (Polska)", "Français (France)"];
+  var NAV = [
+    { id: "sys", n: "Система", i: "🖥", subs: [["display", "Дисплей", "Масштаб, яскравість, нічне світло", "масштаб яскравість нічне світло екран роздільна"], ["sound", "Звук", "Гучність, пристрої виводу", "звук гучність динаміки"], ["storage", "Пам’ять", "Місце на диску, тимчасові файли", "пам'ять диск місце тимчасові файли очищення сховище"], ["about", "Про систему", "Характеристики пристрою, ім’я ПК", "про систему характеристики ім'я пк процесор оперативна пам'ять озп"]] },
+    { id: "dev", n: "Bluetooth і пристрої", i: "🖨", subs: [["printers", "Принтери та сканери", "Принтер за замовчуванням", "принтер друк сканер"]] },
+    { id: "net", n: "Мережа й Інтернет", i: "📶", subs: [["wifi", "Wi‑Fi", "Підключення до бездротових мереж", "wi-fi wifi мережа інтернет бездротова"]] },
+    { id: "pers", n: "Персоналізація", i: "🎨", subs: [["colors", "Кольори", "Світлий і темний режим", "кольори темний режим світлий тема"], ["bg", "Фон", "Зображення робочого столу", "фон шпалери робочий стіл"]] },
+    { id: "acc", n: "Облікові записи", i: "👤", subs: [["info", "Ваші відомості", "Ваш обліковий запис", "обліковий запис відомості"], ["other", "Інші користувачі", "Додати, змінити тип, видалити", "користувачі обліковий запис додати адміністратор тип"]] },
+    { id: "time", n: "Час і мова", i: "🕒", subs: [["date", "Дата й час", "Часовий пояс, автоматичний час", "дата час часовий пояс годинник"], ["lang", "Мова й регіон", "Мови інтерфейсу й клавіатури", "мова розкладка клавіатура англійська"]] },
+    { id: "priv", n: "Конфіденційність і захист", i: "🛡", subs: [["camera", "Камера", "Які програми можуть користуватися камерою", "камера конфіденційність доступ"], ["location", "Розташування", "Служби визначення розташування", "розташування геолокація"]] },
+    { id: "upd", n: "Windows Update", i: "⟳", subs: [["upd", "Windows Update", "Оновлення системи", "оновлення update"]] }
+  ];
+  function subInfo(id) { var r = null; NAV.forEach(function (c) { c.subs.forEach(function (s) { if (s[0] === id) r = { cat: c, s: s }; }); }); return r; }
+
+  /* ===================== CMD data ===================== */
+  function makeFS() {
+    function d(ch) { return { t: "d", ch: ch || {} }; } function f(size) { return { t: "f", size: size }; }
+    return d({ "Users": d({ "student9a": d({ "Desktop": d({ "Розклад.pdf": f(184320) }), "Documents": d({ "Проєкти": d({ "звіт.docx": f(24576), "презентація.pptx": f(1843200) }), "нотатки.txt": f(1240) }), "Downloads": d({ "setup_freegames.exe": f(5242880), "фото_класу.jpg": f(2345678) }), "Pictures": d({}) }), "Public": d({}) }), "Windows": d({ "System32": d({}) }), "Program Files": d({}) });
+  }
+  if (!st.cmd.fs) st.cmd.fs = makeFS();
+  var TASKLIST = [["System", 4, "Services", 0, 144], ["svchost.exe", 1020, "Services", 0, 24310], ["csrss.exe", 712, "Console", 1, 5880], ["explorer.exe", 5124, "Console", 1, 97120], ["chrome.exe", 6248, "Console", 1, 412800], ["WINWORD.EXE", 7020, "Console", 1, 317440], ["MegaRacer.exe", 4812, "Console", 1, 2969600], ["MsMpEng.exe", 3900, "Services", 0, 163840], ["cmd.exe", 8112, "Console", 1, 4520]];
+
+  /* ===================== TASKS ===================== */
+  function memAnswer(v) { var n = parseFloat(String(v).replace(",", ".")); return !isNaN(n) && Math.abs(n - memPct()) <= 2; }
+  var TASKS = {
+    tm: [
+      { id: "tm1", k: "choice", t: "Учитель каже: «Відкрий Диспетчер завдань». Яким сполученням клавіш це зробити найшвидше?", o: ["Alt + F4", "Ctrl + Shift + Esc", "Win + I", "Ctrl + C"], a: 1, h: "Три клавіші: Ctrl, Shift і клавіша в лівому верхньому куті клавіатури.", after: function () { st.tm.open = true; } },
+      { id: "tm2", k: "auto", t: "Комп’ютер у кабінеті раптом почав гальмувати. Відсортуй процеси за «ЦП» (клацни на заголовок стовпця), знайди програму, яка забирає найбільше процесора, і натисни «Зняти завдання».", h: "Після сортування найбільше число у стовпці «ЦП» буде вгорі. Виділи рядок і натисни «Зняти завдання» вгорі вікна.", c: function () { return !!st.tm.killed.game; } },
+      { id: "tm3", k: "choice", t: "Який стовпець допоміг тобі знайти «винуватця» гальмування?", o: ["Ім’я", "Стан", "ЦП", "Мережа"], a: 2, h: "ЦП — це центральний процесор, «мозок» комп’ютера." },
+      { id: "tm4", k: "auto", t: "Учень скаржиться, що Paint завис і не закривається хрестиком. Знайди програму зі станом «Не відповідає» і закрий її.", h: "Стовпець «Стан» показує червоним напис «Не відповідає». Виділи Paint і натисни «Зняти завдання».", c: function () { return !!st.tm.killed.paint; } },
+      { id: "tm5", k: "auto", t: "Учитель питає, яка програма «з’їдає» оперативну пам’ять. Відсортуй за стовпцем «Пам’ять» і виділи (просто клацни) програму, яка займає найбільше пам’яті.", h: "Клацни на заголовок «Пам’ять», а потім на перший рядок у групі «Програми». Завершувати не потрібно!", c: function () { var t = topMem(); return st.tm.sort === "mem" && t && st.tm.sel === t.id; } },
+      { id: "tm6", k: "input", t: "Перейди на вкладку «Продуктивність» (друга іконка ліворуч, графік). Скільки відсотків оперативної пам’яті зараз зайнято? Впиши число.", h: "Ліва панель вкладки «Продуктивність»: рядок «Пам’ять» показує щось на зразок «5,2/8,0 ГБ (64%)». Потрібне число у дужках.", chk: memAnswer, ph: "Наприклад, 64" },
+      { id: "tm7", k: "auto", t: "Інтернет у класі став дуже повільним. Знайди процес, який найбільше використовує мережу, і зніми з нього завдання.", h: "Відсортуй за стовпцем «Мережа». Зверни увагу на видавця «Невідомо» — це підозріло. Шукай у групі «Фонові процеси».", c: function () { return !!st.tm.killed.vpn; } },
+      { id: "tm8", k: "auto", t: "Панель завдань і меню «Пуск» перестали реагувати. Не завершуй, а саме перезапусти «Провідник Windows».", h: "Виділи «Провідник Windows». Кнопка вгорі зміниться з «Зняти завдання» на «Перезапустити».", c: function () { return !!st.tm.restarted; } },
+      { id: "tm9", k: "auto", t: "Комп’ютер дуже довго вмикається. На вкладці «Автозавантаження» вимкни три програми з високим впливом, які не потрібні на уроках. Антивірус і звуковий драйвер не чіпай!", h: "Вкладка з іконкою ракети. Вимкни Spotify, FreeVPN Updater і Game Launcher: виділи рядок і натисни «Вимкнути».", c: function () { return ["spotify", "vpn", "launcher"].every(function (k) { return !suEnabled(k); }) && suEnabled("def") && suEnabled("realtek"); } },
+      { id: "tm10", k: "choice", t: "Відкрий вкладку «Користувачі». Під яким обліковим записом зараз працюють на цьому комп’ютері?", o: ["admin", "student9a", "teacher7", "guest"], a: 1, h: "Вкладка з іконкою людей. Ім’я облікового запису записане в дужках." },
+      { id: "tm11", k: "choice", t: "Спробуй зняти завдання з процесу «System». Чому Диспетчер не дає цього зробити?", o: ["Це гра, яку не можна закривати", "Це частина Windows: без неї комп’ютер зависне або перезавантажиться", "Це антивірус", "Його можна завершувати без наслідків"], a: 1, h: "Процеси з групи «Процеси Windows» потрібні самій системі." }
+    ],
+    set: [
+      { id: "s1", k: "input", t: "Бухгалтерія питає характеристики комп’ютера. Скільки гігабайтів оперативної пам’яті (ОЗП) встановлено?", h: "Система → Про систему → рядок «Встановлена оперативна пам’ять».", chk: function (v) { return /^8([,.]0+)?\s*(гб|gb)?$/i.test(String(v).trim()); }, ph: "Число в ГБ" },
+      { id: "s2", k: "input", t: "Щоб знайти комп’ютер у мережі, потрібне його ім’я. Як називається цей пристрій?", h: "Система → Про систему. Ім’я пристрою написане найбільшим шрифтом угорі.", chk: function (v) { return norm(v) === "pc-kab12-07"; }, ph: "Ім’я ПК" },
+      { id: "s3", k: "auto", t: "Учню з поганим зором важко читати дрібний текст. Встанови масштаб 125 %.", h: "Система → Дисплей → «Масштаб».", c: function () { return st.set.scale === 125; } },
+      { id: "s4", k: "auto", t: "На вечірніх заняттях гуртка очі втомлюються від яскравого екрана. Увімкни «Нічне світло».", h: "Система → Дисплей → перемикач «Нічне світло».", c: function () { return st.set.night; } },
+      { id: "s5", k: "auto", t: "На диску C: майже не залишилося місця. Видали тимчасові файли, але не зачіпай папку «Завантаження» — там можуть бути потрібні файли!", h: "Система → Пам’ять → «Тимчасові файли». Перевір, що «Завантаження» не позначено, і натисни «Видалити файли».", c: function () { return st.set.temp; } },
+      { id: "s6", k: "auto", t: "У кабінеті 12 документи друкуються «в нікуди». Зроби принтер «HP LaserJet — Кабінет 12» принтером за замовчуванням.", h: "Bluetooth і пристрої → Принтери та сканери. Спершу вимкни «Дозволити Windows керувати принтером за замовчуванням», потім натисни на HP і «Установити за замовчуванням».", c: function () { return st.set.defPr === "HP LaserJet — Кабінет 12"; } },
+      { id: "s7", k: "auto", t: "Підключи ноутбук учителя до захищеної шкільної мережі School_Staff. Пароль від адміністрації: Harmony2026. До відкритої мережі не підключайся!", h: "Мережа й Інтернет → Wi‑Fi → School_Staff → «Підключитися» → введи пароль.", c: function () { return st.set.wifi === "School_Staff"; } },
+      { id: "s8", k: "auto", t: "Прийшла нова вчителька Олена Коваль. Створи їй обліковий запис звичайного користувача (не адміністратора) з паролем щонайменше 8 символів.", h: "Облікові записи → Інші користувачі → «Додати обліковий запис». Ім’я, наприклад, «Олена Коваль», тип — «Стандартний користувач».", c: function () { return st.set.users.some(function (u) { return /олен/i.test(u.n) && !u.a; }); } },
+      { id: "s9", k: "auto", t: "Обліковий запис «Учень9Б» помилково має права адміністратора. Зміни його тип на «Стандартний користувач».", h: "Облікові записи → Інші користувачі → натисни на «Учень9Б» → «Змінити тип облікового запису».", c: function () { var u = st.set.users.filter(function (x) { return x.n === "Учень9Б"; })[0]; return u && !u.a; } },
+      { id: "s10", k: "auto", t: "Годинник у класі відстає на 2 години. Встанови часовий пояс Київ і ввімкни автоматичне встановлення часу.", h: "Час і мова → Дата й час. Там є і часовий пояс, і перемикач «Установлювати час автоматично».", c: function () { return st.set.tz === "kyiv" && st.set.autoT; } },
+      { id: "s11", k: "auto", t: "На уроці англійської учням потрібна англійська розкладка. Додай мову English (United States).", h: "Час і мова → Мова й регіон → «Додати мову».", c: function () { return st.set.langs.indexOf("English (United States)") >= 0; } },
+      { id: "s12", k: "auto", t: "Невідома гра FreeGames має доступ до камери. Забери в неї доступ, але залиш камеру для Microsoft Teams (уроки онлайн).", h: "Конфіденційність і захист → Камера. Вимкни перемикач лише навпроти FreeGames.", c: function () { var c = st.set.cam; return c.master && c.teams && !c.games; } },
+      { id: "s13", k: "auto", t: "Windows давно не оновлювалась. Перевір наявність оновлень, установи їх і перезавантаж комп’ютер.", h: "Windows Update → «Перевірити наявність оновлень» → «Завантажити й установити» → «Перезавантажити зараз».", c: function () { return st.set.upd === "done"; } },
+      { id: "s14", k: "auto", t: "Учні гуртка програмування просять темну тему. Увімкни темний режим.", h: "Персоналізація → Кольори → «Виберіть режим».", c: function () { return st.set.theme === "dark"; } }
+    ],
+    cmd: [
+      { id: "c1", k: "input", t: "Дізнайся ім’я цього комп’ютера командою hostname і впиши його.", h: "Введи hostname і натисни Enter.", chk: function (v) { return norm(v) === "pc-kab12-07"; }, ph: "Ім’я ПК" },
+      { id: "c2", k: "input", t: "Хто зараз увійшов у систему? Скористайся командою whoami.", h: "Відповідь має вигляд домен\\користувач. Можна вписати лише ім’я користувача.", chk: function (v) { return /student9a/i.test(v); }, ph: "Обліковий запис" },
+      { id: "c3", k: "input", t: "Учитель налаштовує спільну папку й питає IP-адресу цього комп’ютера. Знайди її командою ipconfig.", h: "Рядок «IPv4-адреса» у виводі ipconfig.", chk: function (v) { return v.trim() === "192.168.1.42"; }, ph: "Наприклад, 10.0.0.5" },
+      { id: "c4", k: "input", t: "Яка адреса основного шлюзу (маршрутизатора)?", h: "У виводі ipconfig рядок «Основний шлюз».", chk: function (v) { return v.trim() === "192.168.1.1"; }, ph: "IP-адреса шлюзу" },
+      { id: "c5", k: "input", t: "Щоб пустити ноутбук у шкільну мережу, адміністратору потрібна фізична (MAC) адреса. Знайди її командою ipconfig /all.", h: "Рядок «Фізична адреса» має вигляд шести пар символів через дефіс.", chk: function (v) { return v.trim().toUpperCase().replace(/[:\s]/g, "-") === "3C-52-82-1A-7F-09"; }, ph: "XX-XX-XX-XX-XX-XX" },
+      { id: "c6", k: "auto", t: "Перевір, чи є зв’язок з маршрутизатором: виконай ping до адреси основного шлюзу.", h: "Введи ping 192.168.1.1", c: function () { return !!st.cmd.pings["192.168.1.1"]; } },
+      { id: "c7", k: "choice", t: "Виконай ping 8.8.8.8 і ping google.com. IP-адреса відповідає, а ім’я сайту ні. Що не працює?", o: ["Мережевий кабель", "DNS (перетворення імен сайтів на IP-адреси)", "Монітор", "Клавіатура"], a: 1, h: "Якщо IP-адреса пінгується, зв’язок з інтернетом є. Проблема в «телефонній книзі» інтернету.", need: function () { return st.cmd.pings["8.8.8.8"] && st.cmd.pings["google.com"]; }, needT: "Спершу виконай обидві команди: ping 8.8.8.8 і ping google.com." },
+      { id: "c8", k: "auto", t: "Виправ проблему: очисти кеш DNS командою ipconfig /flushdns і переконайся, що ping google.com тепер працює.", h: "Спершу ipconfig /flushdns, потім ping google.com.", c: function () { return st.cmd.flushed && st.cmd.pings["google.com"] === 2; } },
+      { id: "c9", k: "input", t: "Учень загубив звіт. Знайди у папці Documents\\Проєкти файл звіту. Який його розмір у байтах?", h: "cd Documents → cd Проєкти → dir. Розмір стоїть перед назвою файлу.", chk: function (v) { return v.replace(/\s/g, "") === "24576"; }, ph: "Байти" },
+      { id: "c10", k: "auto", t: "Зроби резервну копію: у папці Documents створи папку Backup і скопіюй туди файл звіт.docx.", h: "Перебуваючи в Documents: mkdir Backup, потім copy Проєкти\\звіт.docx Backup", c: function () { var b = node(["Users", "student9a", "Documents", "Backup"]); return b && b.t === "d" && b.ch["звіт.docx"]; } },
+      { id: "c11", k: "auto", t: "У папці Downloads лежить підозрілий інсталятор setup_freegames.exe. Видали його командою del. Фото не чіпай!", h: "cd \\Users\\student9a\\Downloads (або cd .. і cd Downloads), потім del setup_freegames.exe", c: function () { var d = node(["Users", "student9a", "Downloads"]); return d && !d.ch["setup_freegames.exe"]; } },
+      { id: "c12", k: "auto", t: "Гра MegaRacer.exe зависла. Знайди її у списку процесів командою tasklist і заверши командою taskkill.", h: "taskkill /im MegaRacer.exe /f   (ключ /f означає «примусово»)", c: function () { return !!st.cmd.killed["megaracer.exe"]; } },
+      { id: "c13", k: "input", t: "Коли на цей комп’ютер встановили Windows? Знайди дату командою systeminfo.", h: "Рядок «Дата початкового встановлення». Впиши лише дату у форматі ДД.ММ.РРРР.", chk: function (v) { return v.trim().slice(0, 10) === "02.09.2026"; }, ph: "ДД.ММ.РРРР" },
+      { id: "c14", k: "auto", t: "Заплануй перезавантаження через 60 секунд (shutdown /r /t 60), а потім одразу скасуй його, бо учні ще працюють.", h: "Скасування: shutdown /a", c: function () { return st.cmd.schedEver && st.cmd.aborted; } }
+    ]
+  };
+  var REAL = [
+    "Відкрий Диспетчер завдань (Ctrl+Shift+Esc). Яка програма зараз використовує найбільше пам’яті?",
+    "Диспетчер завдань → Продуктивність → ЦП. Яка модель процесора?",
+    "Скільки ГБ оперативної пам’яті на цьому ПК і скільки відсотків зайнято?",
+    "Диспетчер завдань → Автозавантаження. Скільки програм запускаються разом із Windows?",
+    "Параметри (Win+I) → Система → Про систему. Як називається цей комп’ютер і який випуск Windows?",
+    "Параметри → Система → Пам’ять. Скільки вільного місця на диску C:?",
+    "Командний рядок: виконай ipconfig. Яка IPv4-адреса цього ПК?",
+    "Командний рядок: виконай ping 8.8.8.8. Скільки мілісекунд у середньому займає відповідь?"
+  ];
+  function allTasks() { return TASKS.tm.concat(TASKS.set, TASKS.cmd); }
+  function doneN(sim) { return TASKS[sim].filter(function (t) { return st.done[t.id]; }).length; }
+  function hintN() { return Object.keys(st.hints).length; }
+
+  function evalAuto(sim) {
+    var gained = [];
+    TASKS[sim].forEach(function (t, i) { if (t.k === "auto" && !st.done[t.id] && t.c()) { st.done[t.id] = true; gained.push(i + 1); } });
+    if (gained.length) { save(); toast("✓ Завдання " + gained.join(", ") + " виконано!"); }
+    renderPanel(sim); renderTop();
+  }
+
+  /* ===================== task panel ===================== */
+  function curTask(sim) { var id = st.cur[sim], L = TASKS[sim]; var t = L.filter(function (x) { return x.id === id; })[0]; if (t && !st.done[t.id]) return t; return L.filter(function (x) { return !st.done[x.id]; })[0] || t || L[L.length - 1]; }
+  function renderPanel(sim) {
+    var lab = $("lab-" + sim); if (!lab) return;
+    var cur = lab.querySelector(".cur"), list = lab.querySelector(".list"), L = TASKS[sim], t = curTask(sim), i = L.indexOf(t), dn = doneN(sim);
+    cur.innerHTML = ""; cur.className = "cur" + (st.done[t.id] ? " done" : "");
+    cur.appendChild(el("div", { class: "row" }, [el("span", { class: "k", text: "ЗАВДАННЯ " + (i + 1) + " З " + L.length }), el("span", { class: "sp" }), el("span", { class: "k", style: { color: "var(--ok)" }, text: dn + " ✓" })]));
+    cur.appendChild(el("div", { class: "prog" }, [el("i", { style: { width: (dn / L.length * 100) + "%" } })]));
+    cur.appendChild(el("div", { class: "t", text: t.t }));
+    if (dn === L.length) cur.appendChild(el("div", { class: "msg ok", text: "Усі завдання цього інструмента виконано! Переходь до наступного." }));
+    else if (st.done[t.id]) cur.appendChild(el("div", { class: "msg ok", text: "Виконано." }));
+    else if (t.k === "input") {
+      var inp = el("input", { type: "text", placeholder: t.ph || "Відповідь", value: st.ans[t.id] || "", autocomplete: "off", spellcheck: "false", autocapitalize: "off" }), fb = el("div");
+      var go = function () { st.ans[t.id] = inp.value; if (t.chk(inp.value)) { st.done[t.id] = true; save(); toast("✓ Правильно!"); renderPanel(sim); renderTop(); } else { st.wrong[t.id] = (st.wrong[t.id] || 0) + 1; save(); fb.innerHTML = ""; fb.appendChild(el("div", { class: "msg bad", text: "Не збігається. Перевір ще раз у симуляторі." })); } };
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
+      cur.appendChild(el("div", { class: "ans" }, [inp, el("button", { type: "button", class: "btn pri sm", text: "Перевірити", onclick: go })])); cur.appendChild(fb);
+    } else if (t.k === "choice") {
+      var ok = !t.need || t.need();
+      if (!ok) cur.appendChild(el("div", { class: "msg tip", text: t.needT }));
+      var chs = el("div", { class: "chs" });
+      t.o.forEach(function (o, k) { var b = el("button", { type: "button", class: "ch", text: o, disabled: !ok, onclick: function () { if (k === t.a) { st.done[t.id] = true; if (t.after) t.after(); save(); toast("✓ Правильно!"); renderSim(sim); renderPanel(sim); renderTop(); } else { st.wrong[t.id] = (st.wrong[t.id] || 0) + 1; save(); b.classList.add("wrong"); } } }); chs.appendChild(b); });
+      cur.appendChild(chs);
+    } else cur.appendChild(el("div", { class: "note", style: { "margin-top": "6px" }, text: "Зараховується автоматично, щойно зробиш це у вікні." }));
+    if (!st.done[t.id]) {
+      if (st.hints[t.id]) cur.appendChild(el("div", { class: "hintt", text: "💡 " + t.h }));
+      else cur.appendChild(el("button", { type: "button", class: "hintb", text: "💡 Підказка", onclick: function () { st.hints[t.id] = 1; save(); renderPanel(sim); renderTop(); } }));
+    }
+    list.innerHTML = ""; list.appendChild(el("h3", { text: "Усі завдання" }));
+    L.forEach(function (x, j) { list.appendChild(el("button", { type: "button", class: "ti" + (st.done[x.id] ? " done" : "") + (x === t ? " sel" : ""), onclick: function () { st.cur[sim] = x.id; save(); renderPanel(sim); } }, [el("span", { class: "n", text: st.done[x.id] ? "✓" : String(j + 1) }), el("span", { text: x.t })])); });
+  }
+  function buildLab(sim) {
+    var lab = $("lab-" + sim); if (lab.childNodes.length) return;
+    lab.appendChild(el("div", { class: "cur" })); lab.appendChild(el("div", { class: "winwrap", id: "win-" + sim })); lab.appendChild(el("div", { class: "list" }));
+  }
+
+  /* ===================== TASK MANAGER render ===================== */
+  function heatObj(v, max) { var a = Math.min(1, v / max); return a < 0.02 ? null : { background: "rgba(255," + Math.round(214 - a * 90) + "," + Math.round(120 - a * 100) + "," + (0.18 + a * 0.62).toFixed(2) + ")" }; }
+  function heat(v, max) { var a = Math.min(1, v / max); return a < 0.02 ? "" : "background:rgba(255," + Math.round(214 - a * 90) + "," + Math.round(120 - a * 100) + "," + (0.18 + a * 0.62) + ")"; }
+  function tmFrame(body) {
+    var w = el("div", { class: "w11" + (st.set.theme === "dark" ? "" : "") });
+    w.appendChild(el("div", { class: "tb" }, [el("span", { class: "lg", style: { background: "#0067c0" }, text: "TM" }), document.createTextNode("Диспетчер завдань"), el("span", { class: "ctl" }, [el("span", { text: "—" }), el("span", { text: "▢" }), el("span", { text: "✕" })])]));
+    w.appendChild(body); return w;
+  }
+  function renderTM() {
+    var box = $("win-tm"); box.innerHTML = "";
+    if (!st.tm.open) {
+      box.appendChild(el("div", { class: "w11", style: { "min-height": "520px", display: "grid", "place-items": "center", background: "linear-gradient(135deg,#1e4e8c,#5d2f8f)" } }, [el("div", { style: { color: "#fff", "text-align": "center", padding: "30px", font: "400 18px var(--win)" } }, [el("div", { style: { "font-size": "54px" }, text: "⌨" }), document.createTextNode("Робочий стіл. Диспетчер завдань ще закритий."), el("div", { style: { "font-size": "14px", opacity: ".8", "margin-top": "8px" }, text: "Відповідай на завдання 1, щоб його відкрити." })])]));
+      return;
+    }
+    var main = el("div", { class: "tmain" }), body = el("div", { class: "tmgr" }), rail = el("div", { class: "rail" });
+    [["proc", "▤", "Процеси"], ["perf", "📈", "Продуктивність"], ["start", "🚀", "Автозавантаження"], ["users", "👥", "Користувачі"]].forEach(function (r) { rail.appendChild(el("button", { type: "button", "aria-current": String(st.tm.view === r[0]), title: r[2], "aria-label": r[2], text: r[1], onclick: function () { st.tm.view = r[0]; save(); renderTM(); } })); });
+    body.appendChild(rail); body.appendChild(main);
+    if (st.tm.view === "proc") tmProc(main); else if (st.tm.view === "perf") tmPerf(main); else if (st.tm.view === "start") tmStart(main); else tmUsers(main);
+    box.appendChild(tmFrame(body));
+  }
+  function tmProc(main) {
+    var selP = PROCS.filter(function (p) { return p.id === st.tm.sel && !st.tm.killed[p.id]; })[0], isExp = selP && selP.sys === "explorer";
+    var act = el("button", { type: "button", class: "wbtn" + (selP ? " acc" : ""), disabled: !selP, text: isExp ? "↻ Перезапустити" : "⊘ Зняти завдання", onclick: function () { tmAction(selP); } });
+    main.appendChild(el("div", { class: "thead" }, [el("h4", { text: "Процеси" }), el("span", { class: "sp" }), act]));
+    var cols = [["name", "Ім’я", ""], ["st", "Стан", ""], ["cpu", "ЦП", cpuTotal() + "%"], ["mem", "Пам’ять", memPct() + "%"], ["net", "Мережа", (netTotal() > 1 ? "100%" : "1%")]];
+    var t = el("table", { class: "ptab" }), hr = el("tr");
+    cols.forEach(function (c) { var num = c[0] === "cpu" || c[0] === "mem" || c[0] === "net"; hr.appendChild(el("th", { class: (num ? "num " : "") + (st.tm.sort === c[0] ? "on" : ""), onclick: function () { if (!num && c[0] !== "name") return; st.tm.sort = c[0]; save(); renderTM(); evalAuto("tm"); } }, [num ? el("span", { class: "big", text: c[2] }) : null, document.createTextNode(c[1] + (st.tm.sort === c[0] ? (c[0] === "name" ? " ▲" : " ▼") : ""))])); });
+    var thead = el("thead", null, [hr]); t.appendChild(thead); var tb = el("tbody"); t.appendChild(tb);
+    var groups = [["app", "Програми"], ["bg", "Фонові процеси"], ["win", "Процеси Windows"]];
+    groups.forEach(function (g) {
+      var rows = alive().filter(function (p) { return p.t === g[0]; });
+      var k = st.tm.sort; if (k === "cpu" || k === "mem" || k === "net") rows.sort(function (a, b) { return b[k] - a[k]; }); else if (k === "name") rows.sort(function (a, b) { return a.n.localeCompare(b.n, "uk"); });
+      tb.appendChild(el("tr", { class: "grp" }, [el("td", { colspan: "5", text: g[1] + " (" + rows.length + ")" })]));
+      rows.forEach(function (p) {
+        var tr = el("tr", { class: "pr" + (st.tm.sel === p.id ? " sel" : ""), onclick: function () { st.tm.sel = p.id; save(); renderTM(); evalAuto("tm"); } }, [
+          el("td", null, [el("span", { class: "pico", style: { background: p.ic }, text: p.n[0] }), document.createTextNode(p.n)]),
+          el("td", { class: "st", text: p.hang ? "Не відповідає" : "" }),
+          el("td", { class: "num", style: heatObj(p.cpu, 60), text: p.cpu.toFixed(1).replace(".", ",") + "%" }),
+          el("td", { class: "num", text: fmt(p.mem).replace(" ", " ") + " МБ" }),
+          el("td", { class: "num", text: p.net.toFixed(1).replace(".", ",") + " Мбіт/с" })
+        ]);
+        if (p.mem > 1000) tr.children[3].style.background = "rgba(255,170,60," + Math.min(.75, p.mem / 3500) + ")";
+        if (p.net > 5) tr.children[4].style.background = "rgba(255,120,40,.6)";
+        tb.appendChild(tr);
+      });
+    });
+    main.appendChild(el("div", { class: "tscroll" }, [t]));
+  }
+  function tmAction(p) {
+    if (!p) return;
+    if (p.sys === "explorer") { st.tm.restarted = true; save(); toast("Провідник перезапущено: панель завдань знову працює"); renderTM(); evalAuto("tm"); return; }
+    if (p.sys === "protect") { mistake("tm", "Спроба завершити системний процес «" + p.n + "»"); var m = $("win-tm"); var w = el("div", { class: "msg bad", text: "Завершення процесу «" + p.n + "» може призвести до нестабільної роботи або зупинки Windows. Сисадмін ніколи не завершує системні процеси без потреби. Дію скасовано." }); m.appendChild(w); return; }
+    st.tm.killed[p.id] = true; st.tm.sel = ""; save(); renderTM(); evalAuto("tm");
+    if (p.id === "word") mistake("tm", "Закрито Word із незбереженим документом учителя");
+    if (p.id === "chrome") mistake("tm", "Закрито браузер, у якому вчитель проводив урок");
+  }
+  var spark = [];
+  function tmPerf(main) {
+    main.appendChild(el("div", { class: "thead" }, [el("h4", { text: "Продуктивність" })]));
+    var used = memUsed() / 1024, items = [["cpu", "ЦП", cpuTotal() + "%  2,40 ГГц"], ["mem", "Пам’ять", used.toFixed(1).replace(".", ",") + "/8,0 ГБ (" + memPct() + "%)"], ["disk", "Диск 0 (C:)", "SSD  3%"], ["wifi", "Wi‑Fi", "Надіслано: 0,2  Отримано: " + netTotal().toFixed(1).replace(".", ",") + " Мбіт/с"]];
+    var left = el("div"), right = el("div");
+    items.forEach(function (it) { left.appendChild(el("button", { type: "button", class: "pcard", "aria-current": String(st.tm.perfSel === it[0]), onclick: function () { st.tm.perfSel = it[0]; save(); renderTM(); } }, [el("b", { text: it[1] }), document.createTextNode(it[2])])); });
+    var sel = st.tm.perfSel, title = { cpu: "ЦП · Intel(R) Core(TM) i5-1135G7", mem: "Пам’ять · 8,0 ГБ", disk: "Диск 0 (C:) · SSD 256 ГБ", wifi: "Wi‑Fi · Intel Wi‑Fi 6 AX201" }[sel];
+    var val = sel === "cpu" ? cpuTotal() : sel === "mem" ? memPct() : sel === "disk" ? 3 : Math.min(100, netTotal() * 2);
+    right.appendChild(el("div", { style: { font: "600 18px var(--win)", "margin-bottom": "8px" }, text: title }));
+    var g = el("div", { class: "graph" }), pts = []; for (var i = 0; i <= 30; i++) { var v = Math.max(1, Math.min(99, val + Math.sin(i * 1.7 + val) * 6 + (i % 3) * 1.5)); pts.push((i / 30 * 100) + "," + (100 - v)); }
+    g.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="0,100 ' + pts.join(" ") + ' 100,100" fill="rgba(0,103,192,.12)"/><polyline points="' + pts.join(" ") + '" fill="none" stroke="#0067c0" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>';
+    right.appendChild(g);
+    var stats = sel === "mem" ? [["Використовується", used.toFixed(1).replace(".", ",") + " ГБ (" + memPct() + "%)"], ["Доступно", (8 - used).toFixed(1).replace(".", ",") + " ГБ"], ["Швидкість", "3200 МГц"]] : sel === "cpu" ? [["Використання", cpuTotal() + "%"], ["Процеси", String(alive().length + 112)], ["Ядра", "4"]] : sel === "disk" ? [["Активність", "3%"], ["Ємність", "256 ГБ"], ["Тип", "SSD"]] : [["Отримано", netTotal().toFixed(1).replace(".", ",") + " Мбіт/с"], ["SSID", st.set.wifi || "School_Staff"], ["IPv4", "192.168.1.42"]];
+    right.appendChild(el("div", { class: "pstats" }, stats.map(function (s) { return el("div", null, [document.createTextNode(s[0]), el("b", { text: s[1] })]); })));
+    main.appendChild(el("div", { class: "perf" }, [left, right]));
+  }
+  var suSel = "";
+  function tmStart(main) {
+    var p = STARTUP.filter(function (x) { return x.id === suSel; })[0], en = p && suEnabled(p.id);
+    main.appendChild(el("div", { class: "thead" }, [el("h4", { text: "Автозавантаження програм" }), el("span", { class: "sp" }), el("button", { type: "button", class: "wbtn" + (p ? " acc" : ""), disabled: !p, text: p ? (en ? "Вимкнути" : "Увімкнути") : "Вимкнути", onclick: function () {
+      st.tm.startup[p.id] = !en; save();
+      if (en && p.need === true) mistake("tm", "Вимкнено автозапуск потрібної програми «" + p.n + "»");
+      renderTM(); evalAuto("tm");
+    } })]));
+    main.appendChild(el("div", { class: "note", style: { margin: "0 0 8px" }, text: "Час останнього запуску BIOS: 38,2 с" }));
+    main.appendChild(el("div", { class: "sitem", style: { cursor: "default", color: "#555", "font-size": "12.5px" } }, [el("span", { text: "Ім’я · Видавець" }), el("span", { text: "Стан" }), el("span", { text: "Вплив на запуск" })]));
+    STARTUP.forEach(function (x) { main.appendChild(el("div", { class: "sitem" + (suSel === x.id ? " sel" : ""), onclick: function () { suSel = x.id; renderTM(); } }, [el("span", null, [el("b", { style: { "font-weight": "600" }, text: x.n }), el("br"), el("small", { style: { color: "#666" }, text: x.p })]), el("span", { text: suEnabled(x.id) ? "Увімкнуто" : "Вимкнуто" }), el("span", { class: "imp" + (x.imp === "Високий" ? " hi" : ""), text: x.imp })])); });
+  }
+  function tmUsers(main) {
+    main.appendChild(el("div", { class: "thead" }, [el("h4", { text: "Користувачі" })]));
+    var t = el("table", { class: "ptab" }); t.appendChild(el("tr", null, ["Користувач", "Стан", "ЦП", "Пам’ять"].map(function (h) { return el("th", { text: h }); })));
+    t.appendChild(el("tr", null, [el("td", null, [el("span", { class: "pico", style: { background: "#7c3aed" }, text: "У" }), document.createTextNode("Учень 9-А (student9a)")]), el("td", { text: "" }), el("td", { class: "num", text: cpuTotal() + "%" }), el("td", { class: "num", text: fmt(memUsed() - 1900) + " МБ" })]));
+    main.appendChild(t); main.appendChild(el("p", { class: "note", style: { "margin-top": "12px" }, text: "Тут видно всіх, хто зараз увійшов у систему. На шкільному сервері сисадмін може побачити кілька користувачів одночасно." }));
+  }
+
+  /* ===================== SETTINGS render ===================== */
+  function wt(on, cb, label) { return el("button", { type: "button", class: "wt", "aria-pressed": String(!!on), "aria-label": label || "Перемикач", onclick: cb }); }
+  function wtRow(ic, title, small, on, cb) { return el("div", { class: "srow" }, [el("span", { class: "i", text: ic }), el("div", { class: "tx" }, [el("b", { text: title }), small ? el("small", { text: small }) : null]), el("span", { class: "wtl", text: on ? "Увімк." : "Вимк." }), wt(on, cb, title)]); }
+  function setChange(fn) { fn(); save(); renderSet(); evalAuto("set"); }
+  function renderSet() {
+    var box = $("win-set"); box.innerHTML = ""; var S = st.set;
+    var w = el("div", { class: "w11" + (S.theme === "dark" ? " dark" : "") });
+    w.appendChild(el("div", { class: "tb" }, [el("span", { class: "lg", style: { background: "#555" }, text: "⚙" }), document.createTextNode("Параметри"), el("span", { class: "ctl" }, [el("span", { text: "—" }), el("span", { text: "▢" }), el("span", { text: "✕" })])]));
+    if (S.rebooting) { w.appendChild(el("div", { class: "reboot" }, [el("div", null, [el("div", { style: { "font-size": "40px" }, text: "⟳" }), document.createTextNode("Робота з оновленнями · 100 %"), el("br"), el("small", { text: "Не вимикайте комп’ютер" })])])); box.appendChild(w); return; }
+    var lay = el("div", { class: "setw" }), side = el("div", { class: "side" }), content = el("div", { class: "content", style: { "font-size": (14 * S.scale / 100) + "px" } });
+    side.appendChild(el("div", { class: "me" }, [el("div", { class: "av", text: "У" }), el("div", null, [el("b", { text: "student9a" }), el("small", { text: "Локальний обліковий запис" })])]));
+    var q = el("input", { type: "text", class: "srch", placeholder: "Знайти параметр", value: S.q, "aria-label": "Пошук параметра" });
+    q.addEventListener("input", function () { S.q = q.value; save(); renderSetContent(content); });
+    side.appendChild(q);
+    var navs = el("div", { class: "navs" });
+    NAV.forEach(function (c) { navs.appendChild(el("button", { type: "button", class: "nv", "aria-current": String(S.cat === c.id && !S.q), onclick: function () { S.cat = c.id; S.sub = c.subs.length === 1 && c.id === "upd" ? "upd" : ""; S.q = ""; save(); renderSet(); } }, [el("span", { class: "i", text: c.i }), document.createTextNode(c.n)])); });
+    side.appendChild(navs); lay.appendChild(side); lay.appendChild(content); w.appendChild(lay); box.appendChild(w);
+    renderSetContent(content);
+  }
+  function renderSetContent(c) {
+    var S = st.set; c.innerHTML = "";
+    if (S.q.trim()) {
+      var qq = norm(S.q), res = [];
+      NAV.forEach(function (cat) { cat.subs.forEach(function (s) { if ((s[1] + " " + s[2] + " " + s[3]).toLowerCase().indexOf(qq) >= 0) res.push([cat, s]); }); });
+      c.appendChild(el("div", { class: "crumb", text: "Результати пошуку" }));
+      if (!res.length) c.appendChild(el("p", { text: "Нічого не знайдено. Спробуй інше слово." }));
+      res.forEach(function (r) { c.appendChild(el("div", { class: "srow click", onclick: function () { S.cat = r[0].id; S.sub = r[1][0]; S.q = ""; save(); renderSet(); } }, [el("span", { class: "i", text: r[0].i }), el("div", { class: "tx" }, [el("b", { text: r[1][1] }), el("small", { text: r[0].n })]), el("span", { class: "chev", text: "›" })])); });
+      return;
+    }
+    var cat = NAV.filter(function (x) { return x.id === S.cat; })[0];
+    if (!S.sub) {
+      c.appendChild(el("div", { class: "crumb", text: cat.n }));
+      cat.subs.forEach(function (s) { c.appendChild(el("div", { class: "srow click", onclick: function () { S.sub = s[0]; save(); renderSet(); } }, [el("span", { class: "i", text: cat.i }), el("div", { class: "tx" }, [el("b", { text: s[1] }), el("small", { text: s[2] })]), el("span", { class: "chev", text: "›" })])); });
+      return;
+    }
+    var sub = subInfo(S.sub).s;
+    var cr = el("div", { class: "crumb" }); if (S.cat !== "upd") { cr.appendChild(el("span", { text: cat.n + "  ›  ", style: { cursor: "pointer" }, onclick: function () { S.sub = ""; save(); renderSet(); } })); } cr.appendChild(document.createTextNode(sub[1])); c.appendChild(cr);
+    PAGES[S.sub](c);
+  }
+  var PAGES = {
+    display: function (c) {
+      var S = st.set;
+      c.appendChild(el("div", { class: "srow" }, [el("span", { class: "i", text: "☀" }), el("div", { class: "tx" }, [el("b", { text: "Яскравість" }), el("small", { text: "Налаштування яскравості вбудованого дисплея" })]), el("input", { type: "range", min: "0", max: "100", value: String(S.bright), "aria-label": "Яскравість", oninput: function (e) { S.bright = +e.target.value; save(); } })]));
+      c.appendChild(wtRow("🌙", "Нічне світло", "Використовувати тепліші кольори, щоб менше втомлювались очі", S.night, function () { setChange(function () { S.night = !S.night; }); }));
+      var sc = el("select", { "aria-label": "Масштаб" }); [100, 125, 150, 175].forEach(function (v) { sc.appendChild(el("option", { value: String(v), text: v + "%" + (v === 100 ? " (рекомендовано)" : "") })); }); sc.value = String(S.scale);
+      sc.addEventListener("change", function () { setChange(function () { S.scale = +sc.value; }); });
+      c.appendChild(el("div", { class: "srow" }, [el("span", { class: "i", text: "⤢" }), el("div", { class: "tx" }, [el("b", { text: "Масштаб" }), el("small", { text: "Змінення розміру тексту, програм та інших елементів" })]), sc]));
+      var rs = el("select", { "aria-label": "Роздільна здатність" }); ["1920 × 1080 (рекомендовано)", "1600 × 900", "1366 × 768"].forEach(function (v) { rs.appendChild(el("option", { text: v })); });
+      c.appendChild(el("div", { class: "srow" }, [el("span", { class: "i", text: "▭" }), el("div", { class: "tx" }, [el("b", { text: "Роздільна здатність дисплея" }), el("small", { text: "Настройте роздільну здатність під підключений дисплей" })]), rs]));
+    },
+    sound: function (c) {
+      var S = st.set;
+      c.appendChild(el("div", { class: "srow" }, [el("span", { class: "i", text: "🔊" }), el("div", { class: "tx" }, [el("b", { text: "Гучність" }), el("small", { text: "Динаміки (Realtek(R) Audio)" })]), el("input", { type: "range", min: "0", max: "100", value: String(S.vol), "aria-label": "Гучність", oninput: function (e) { S.vol = +e.target.value; save(); } })]));
+      var o = el("select", { "aria-label": "Пристрій виводу" }); ["Динаміки (Realtek(R) Audio)", "Навушники (USB)", "Проєктор (HDMI)"].forEach(function (v) { o.appendChild(el("option", { text: v })); });
+      c.appendChild(el("div", { class: "srow" }, [el("span", { class: "i", text: "🎧" }), el("div", { class: "tx" }, [el("b", { text: "Виберіть, де відтворювати звук" })]), o]));
+    },
+    storage: function (c) {
+      var S = st.set, temp = S.temp ? 0 : 6.4, used = 221.6 - (S.temp ? 6.4 : 0);
+      c.appendChild(el("div", { class: "srow", style: { display: "block" } }, [el("b", { style: { "font-weight": "600" }, text: "Локальний диск (C:) — " + used.toFixed(1).replace(".", ",") + " ГБ використано з 237 ГБ" }), el("div", { class: "stor" }, [el("i", { style: { width: (96 / 237 * 100) + "%", background: "#0067c0" } }), el("i", { style: { width: (temp / 237 * 100) + "%", background: "#e8a317" } }), el("i", { style: { width: (41 / 237 * 100) + "%", background: "#7c3aed" } }), el("i", { style: { width: ((used - 96 - 41 - temp) / 237 * 100) + "%", background: "#9aa0a6" } })]), el("small", { style: { color: S.temp ? "#0b6b47" : "#c42b1c" }, text: S.temp ? "Вільно: " + (237 - used).toFixed(1).replace(".", ",") + " ГБ" : "Мало місця: вільно лише " + (237 - used).toFixed(1).replace(".", ",") + " ГБ" })]));
+      [["▦", "Програми та компоненти", "96,0 ГБ"], ["🗑", "Тимчасові файли", temp.toFixed(1).replace(".", ",") + " ГБ", true], ["📄", "Документи", "41,0 ГБ"], ["▤", "Інше", "78,2 ГБ"]].forEach(function (r) {
+        c.appendChild(el("div", { class: "srow" + (r[3] ? " click" : ""), onclick: r[3] ? function () { S.expand = S.expand === "temp" ? "" : "temp"; save(); renderSet(); } : null }, [el("span", { class: "i", text: r[0] }), el("div", { class: "tx" }, [el("b", { text: r[1] })]), el("span", { text: r[2] }), r[3] ? el("span", { class: "chev", text: S.expand === "temp" ? "˅" : "›" }) : null]));
+        if (r[3] && S.expand === "temp") {
+          var sb = el("div", { class: "sub" });
+          if (S.temp) sb.appendChild(el("p", { text: "Тимчасові файли видалено." }));
+          else {
+            [["tmp", "Тимчасові файли", "2,9 ГБ"], ["bin", "Кошик", "1,8 ГБ"], ["thumb", "Ескізи", "0,6 ГБ"], ["dl", "Завантаження", "1,1 ГБ — файли, які ти завантажив(-ла)"]].forEach(function (o) {
+              var cb = el("input", { type: "checkbox", checked: !!S.tempOpts[o[0]], "aria-label": o[1], style: { width: "20px", height: "20px" } }); cb.addEventListener("change", function () { S.tempOpts[o[0]] = cb.checked; save(); });
+              sb.appendChild(el("label", { style: { display: "flex", gap: "10px", "align-items": "center", padding: "6px 0", cursor: "pointer" } }, [cb, el("span", { style: { flex: "1" } }, [el("b", { style: { "font-weight": "600" }, text: o[1] }), el("br"), el("small", { style: { color: "#666" }, text: o[2] })])]));
+            });
+            sb.appendChild(el("button", { type: "button", class: "wbtn acc", style: { "margin-top": "8px" }, text: "Видалити файли", onclick: function () { if (S.tempOpts.dl) mistake("set", "Разом із тимчасовими видалено папку «Завантаження» з файлами користувача"); setChange(function () { S.temp = true; }); toast("Звільнено 6,4 ГБ"); } }));
+          }
+          c.appendChild(sb);
+        }
+      });
+    },
+    about: function (c) {
+      c.appendChild(el("div", { class: "srow", style: { display: "block" } }, [el("div", { style: { font: "600 22px var(--win)" }, text: "PC-KAB12-07" }), el("small", { style: { color: "#666" }, text: "HP ProBook 450 G8" }), el("div", { style: { "margin-top": "8px" } }, [el("button", { type: "button", class: "wbtn", text: "Перейменувати цей ПК", onclick: function () { toast("Перейменовувати шкільні комп’ютери без дозволу не можна: їх так шукають у мережі"); } })])]));
+      var spec = [["Ім’я пристрою", "PC-KAB12-07"], ["Процесор", "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz"], ["Встановлена оперативна пам’ять", "8,00 ГБ (доступно 7,73 ГБ)"], ["Тип системи", "64-розрядна операційна система, процесор x64"], ["Випуск", "Windows 11 Pro"], ["Версія", "24H2"], ["Дата встановлення", "02.09.2026"]];
+      var box = el("div", { class: "srow", style: { display: "block" } }, [el("b", { style: { "font-weight": "600", display: "block", "margin-bottom": "8px" }, text: "Характеристики пристрою" })]);
+      spec.forEach(function (s) { box.appendChild(el("div", { style: { display: "grid", "grid-template-columns": "minmax(0,1fr) minmax(0,1.6fr)", gap: "10px", padding: "4px 0", "font-size": ".95em" } }, [el("span", { style: { color: "#666" }, text: s[0] }), el("span", { text: s[1] })])); });
+      c.appendChild(box);
+    },
+    printers: function (c) {
+      var S = st.set;
+      c.appendChild(wtRow("⚙", "Дозволити Windows керувати принтером за замовчуванням", "Windows сама вибиратиме принтер, яким ви користувалися востаннє", S.winMng, function () { setChange(function () { S.winMng = !S.winMng; }); }));
+      PRINTERS.forEach(function (p) {
+        var isDef = S.defPr === p;
+        c.appendChild(el("div", { class: "srow click", onclick: function () { S.expand = S.expand === p ? "" : p; save(); renderSet(); } }, [el("span", { class: "i", text: "🖨" }), el("div", { class: "tx" }, [el("b", { text: p }), el("small", { text: isDef ? "За замовчуванням" : "Готовий" })]), el("span", { class: "chev", text: S.expand === p ? "˅" : "›" })]));
+        if (S.expand === p) c.appendChild(el("div", { class: "sub" }, [S.winMng ? el("p", { class: "note", style: { margin: "0 0 8px" }, text: "Щоб вибрати принтер за замовчуванням вручну, спершу вимкніть «Дозволити Windows керувати принтером за замовчуванням»." }) : null, el("div", { class: "row" }, [el("button", { type: "button", class: "wbtn acc", disabled: S.winMng || isDef, text: isDef ? "Уже за замовчуванням" : "Установити за замовчуванням", onclick: function () { setChange(function () { S.defPr = p; }); } }), el("button", { type: "button", class: "wbtn", text: "Друкувати пробну сторінку", onclick: function () { toast("Пробну сторінку надіслано на «" + p + "»"); } })])]));
+      });
+    },
+    wifi: function (c) {
+      var S = st.set;
+      c.appendChild(wtRow("📶", "Wi‑Fi", "", true, function () { toast("Вимикати Wi‑Fi не потрібно"); }));
+      NETS.forEach(function (n) {
+        var con = S.wifi === n.n;
+        c.appendChild(el("div", { class: "srow click", onclick: function () { S.expand = S.expand === n.n ? "" : n.n; save(); renderSet(); } }, [el("span", { class: "i", text: n.sec ? "🔒" : "⚠" }), el("div", { class: "tx" }, [el("b", { text: n.n }), el("small", { text: con ? "Підключено" + (n.sec ? ", захищено" : ", відкрита мережа") : n.sec ? "Захищена" : "Відкрита (незахищена) мережа" })]), el("span", { text: "▂▄▆█".slice(0, n.sig) })]));
+        if (S.expand === n.n && !con) {
+          var sb = el("div", { class: "sub" });
+          if (n.sec) {
+            var pw = el("input", { type: "password", placeholder: "Введіть ключ безпеки мережі", "aria-label": "Пароль Wi‑Fi", autocomplete: "off" }), msg = el("div");
+            var go = function () { if (pw.value === n.pw) { setChange(function () { S.wifi = n.n; S.expand = ""; }); toast("Підключено до " + n.n); } else { msg.innerHTML = ""; msg.appendChild(el("div", { class: "msg bad", text: "Неправильний ключ безпеки мережі." })); } };
+            pw.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
+            sb.appendChild(pw); sb.appendChild(el("div", { class: "row", style: { "margin-top": "8px" } }, [el("button", { type: "button", class: "wbtn acc", text: "Далі", onclick: go })])); sb.appendChild(msg);
+          } else if (S.wifiOpen !== n.n) {
+            sb.appendChild(el("p", { style: { color: "#c42b1c" }, text: "Інші люди можуть бачити інформацію, яку ви надсилаєте через цю мережу." }));
+            sb.appendChild(el("div", { class: "row" }, [el("button", { type: "button", class: "wbtn", text: "Усе одно підключитися", onclick: function () { mistake("set", "Підключення шкільного ноутбука до відкритої мережі Free_WiFi_Open"); setChange(function () { S.wifi = n.n; S.wifiOpen = n.n; S.expand = ""; }); } }), el("button", { type: "button", class: "wbtn acc", text: "Скасувати", onclick: function () { S.expand = ""; save(); renderSet(); } })]));
+          }
+          c.appendChild(sb);
+        }
+        if (S.expand === n.n && con) c.appendChild(el("div", { class: "sub" }, [el("button", { type: "button", class: "wbtn", text: "Від’єднатися", onclick: function () { setChange(function () { S.wifi = ""; S.expand = ""; }); } })]));
+      });
+    },
+    colors: function (c) {
+      var S = st.set, m = el("select", { "aria-label": "Режим" }); [["light", "Світлий"], ["dark", "Темний"]].forEach(function (o) { m.appendChild(el("option", { value: o[0], text: o[1] })); }); m.value = S.theme;
+      m.addEventListener("change", function () { setChange(function () { S.theme = m.value; }); });
+      c.appendChild(el("div", { class: "srow" }, [el("span", { class: "i", text: "◐" }), el("div", { class: "tx" }, [el("b", { text: "Виберіть режим" }), el("small", { text: "Змінення кольорів, які відображаються у Windows і програмах" })]), m]));
+    },
+    bg: function (c) {
+      var S = st.set, BGS = ["linear-gradient(135deg,#1e4e8c,#5d2f8f)", "linear-gradient(135deg,#0f9b8e,#1d4350)", "linear-gradient(135deg,#ff9a3c,#c2185b)", "linear-gradient(135deg,#2c3e50,#4ca1af)"];
+      var row = el("div", { class: "row", style: { "margin-top": "6px" } });
+      BGS.forEach(function (b, i) { row.appendChild(el("button", { type: "button", "aria-label": "Фон " + (i + 1), style: { width: "110px", height: "64px", border: S.bg === i ? "3px solid #0067c0" : "1px solid #ccc", "border-radius": "6px", background: b, cursor: "pointer" }, onclick: function () { S.bg = i; save(); renderSet(); } })); });
+      c.appendChild(el("div", { class: "srow", style: { display: "block" } }, [el("b", { style: { "font-weight": "400" }, text: "Персоналізуйте фон" }), row]));
+    },
+    info: function (c) { c.appendChild(el("div", { class: "srow", style: { display: "block" } }, [el("div", { style: { font: "600 20px var(--win)" }, text: "student9a" }), el("small", { text: "Локальний обліковий запис · Стандартний користувач" })])); },
+    other: function (c) {
+      var S = st.set;
+      c.appendChild(el("div", { class: "srow" }, [el("span", { class: "i", text: "➕" }), el("div", { class: "tx" }, [el("b", { text: "Додати іншого користувача" })]), el("button", { type: "button", class: "wbtn acc", text: "Додати обліковий запис", onclick: function () { S.addOpen = !S.addOpen; save(); renderSet(); } })]));
+      if (S.addOpen) {
+        var nm = el("input", { type: "text", placeholder: "Ім’я користувача", "aria-label": "Ім’я користувача", autocomplete: "off" }), pw = el("input", { type: "password", placeholder: "Пароль", "aria-label": "Пароль", autocomplete: "new-password" }), tp = el("select", { "aria-label": "Тип облікового запису" }), msg = el("div");
+        [["std", "Стандартний користувач"], ["adm", "Адміністратор"]].forEach(function (o) { tp.appendChild(el("option", { value: o[0], text: o[1] })); });
+        c.appendChild(el("div", { class: "sub", style: { display: "grid", gap: "8px" } }, [el("b", { style: { "font-weight": "600" }, text: "Створення облікового запису" }), nm, pw, tp, el("div", { class: "row" }, [el("button", { type: "button", class: "wbtn acc", text: "Створити", onclick: function () {
+          var n = nm.value.trim(); msg.innerHTML = "";
+          if (n.length < 3) { msg.appendChild(el("div", { class: "msg bad", text: "Введіть ім’я користувача (щонайменше 3 символи)." })); return; }
+          if (pw.value.length < 8) { msg.appendChild(el("div", { class: "msg bad", text: "Пароль має містити щонайменше 8 символів." })); return; }
+          if (S.users.some(function (u) { return u.n.toLowerCase() === n.toLowerCase(); })) { msg.appendChild(el("div", { class: "msg bad", text: "Такий користувач уже існує." })); return; }
+          if (tp.value === "adm") mistake("set", "Новому користувачу «" + n + "» надано права адміністратора");
+          setChange(function () { S.users.push({ n: n, a: tp.value === "adm" }); S.addOpen = false; }); toast("Обліковий запис «" + n + "» створено");
+        } }), el("button", { type: "button", class: "wbtn", text: "Скасувати", onclick: function () { S.addOpen = false; save(); renderSet(); } })]), msg]));
+      }
+      c.appendChild(el("div", { style: { margin: "16px 0 6px", "font-weight": "600" }, text: "Інші користувачі" }));
+      S.users.forEach(function (u, i) {
+        c.appendChild(el("div", { class: "srow click", onclick: function () { S.expand = S.expand === "u" + i ? "" : "u" + i; save(); renderSet(); } }, [el("span", { class: "i", text: "👤" }), el("div", { class: "tx" }, [el("b", { text: u.n }), el("small", { text: "Локальний обліковий запис · " + (u.a ? "Адміністратор" : "Стандартний користувач") })]), el("span", { class: "chev", text: S.expand === "u" + i ? "˅" : "›" })]));
+        if (S.expand === "u" + i) {
+          var tp2 = el("select", { "aria-label": "Тип облікового запису " + u.n }); [["std", "Стандартний користувач"], ["adm", "Адміністратор"]].forEach(function (o) { tp2.appendChild(el("option", { value: o[0], text: o[1] })); }); tp2.value = u.a ? "adm" : "std";
+          c.appendChild(el("div", { class: "sub" }, [el("div", { class: "row" }, [el("span", { text: "Змінити тип облікового запису:" }), tp2, el("button", { type: "button", class: "wbtn acc", text: "OK", onclick: function () { var a = tp2.value === "adm"; if (a && !u.a) mistake("set", "Користувачу «" + u.n + "» надано права адміністратора"); setChange(function () { u.a = a; }); toast("Тип облікового запису змінено"); } }), el("button", { type: "button", class: "wbtn", text: "Видалити", onclick: function () { if (u.n === "Учень9Б") { mistake("set", "Видалено обліковий запис учня разом з усіма його файлами"); } setChange(function () { S.users.splice(i, 1); S.expand = ""; }); } })])]));
+        }
+      });
+    },
+    date: function (c) {
+      var S = st.set, off = { lon: 0, war: 1, kyiv: 2, ist: 3 }[S.tz], d = new Date(Date.now() + (new Date().getTimezoneOffset() + off * 60) * 60000);
+      var shown = S.autoT ? d : new Date(d.getTime() - (S.tz === "kyiv" ? 0 : 0));
+      c.appendChild(el("div", { class: "srow", style: { display: "block" } }, [el("div", { style: { font: "600 30px var(--win)" }, text: shown.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" }) }), el("small", { text: shown.toLocaleDateString("uk-UA", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) })]));
+      c.appendChild(wtRow("⏱", "Установлювати час автоматично", "Синхронізація з time.windows.com", S.autoT, function () { setChange(function () { S.autoT = !S.autoT; }); }));
+      var tz = el("select", { "aria-label": "Часовий пояс" }); TZ.forEach(function (z) { tz.appendChild(el("option", { value: z[0], text: z[1] })); }); tz.value = S.tz;
+      tz.addEventListener("change", function () { setChange(function () { S.tz = tz.value; }); });
+      c.appendChild(el("div", { class: "srow" }, [el("span", { class: "i", text: "🌍" }), el("div", { class: "tx" }, [el("b", { text: "Часовий пояс" })]), tz]));
+    },
+    lang: function (c) {
+      var S = st.set;
+      c.appendChild(el("div", { class: "srow" }, [el("span", { class: "i", text: "🗣" }), el("div", { class: "tx" }, [el("b", { text: "Бажані мови" }), el("small", { text: "Програми й вебсайти відображатимуться першою мовою зі списку" })]), el("button", { type: "button", class: "wbtn acc", text: "Додати мову", onclick: function () { S.langAdd = !S.langAdd; save(); renderSet(); } })]));
+      if (S.langAdd) { var sb = el("div", { class: "sub" }); LANGS.filter(function (l) { return S.langs.indexOf(l) < 0; }).forEach(function (l) { sb.appendChild(el("div", { class: "row", style: { padding: "4px 0" } }, [el("span", { class: "sp", text: l }), el("button", { type: "button", class: "wbtn", text: "Установити", onclick: function () { setChange(function () { S.langs.push(l); S.langAdd = false; }); toast("Мову «" + l + "» додано"); } })])); }); c.appendChild(sb); }
+      S.langs.forEach(function (l, i) { c.appendChild(el("div", { class: "srow" }, [el("span", { class: "i", text: "Ａ" }), el("div", { class: "tx" }, [el("b", { text: l }), el("small", { text: i === 0 ? "Мова інтерфейсу Windows, клавіатура" : "Клавіатура, рукописне введення" })])])); });
+    },
+    camera: function (c) {
+      var S = st.set.cam;
+      c.appendChild(wtRow("📷", "Доступ до камери", "Будь-хто, хто користується цим пристроєм, може вибирати, чи мають програми доступ до камери", S.master, function () { setChange(function () { S.master = !S.master; }); }));
+      c.appendChild(el("div", { style: { margin: "14px 0 6px", "font-weight": "600", opacity: S.master ? 1 : .45 }, text: "Дозволити програмам доступ до камери" }));
+      [["cam", "Камера", "Microsoft Corporation"], ["teams", "Microsoft Teams", "Microsoft Corporation"], ["games", "FreeGames", "Видавець невідомий"]].forEach(function (a) { var r = wtRow("▣", a[1], a[2], S[a[0]] && S.master, function () { if (!S.master) return; setChange(function () { S[a[0]] = !S[a[0]]; }); }); if (!S.master) r.style.opacity = ".45"; c.appendChild(r); });
+    },
+    location: function (c) { var S = st.set; c.appendChild(wtRow("📍", "Служби визначення розташування", "Програми можуть використовувати ваше розташування", S.loc, function () { setChange(function () { S.loc = !S.loc; }); })); },
+    upd: function (c) {
+      var S = st.set, U = [["2026-12 Сукупне оновлення для Windows 11, версія 24H2 (KB5072134)", "Безпека"], ["Оновлення аналізу безпеки для Microsoft Defender — KB2267602", "Захист"]];
+      var head = el("div", { class: "upd" }), info = el("div", { style: { flex: "1" } });
+      head.appendChild(el("div", { class: "ring", style: { background: S.upd === "done" ? "#0f7b0f" : S.upd === "restart" ? "#e8a317" : "#0067c0" }, text: S.upd === "done" ? "✓" : "⟳" }));
+      var title = { idle: "Наявні оновлення", checking: "Перевірка наявності оновлень…", avail: "Наявні оновлення", inst: "Інсталяція оновлень…", restart: "Потрібно перезавантажити комп’ютер", done: "Ви використовуєте найновішу версію" }[S.upd];
+      var small = { idle: "Останнє оновлення: 3 місяці тому", checking: "Це може тривати кілька секунд", avail: "Знайдено 2 оновлення", inst: S.updP + "%", restart: "Перезавантажте пристрій, щоб завершити інсталяцію", done: "Остання перевірка: щойно" }[S.upd];
+      info.appendChild(el("div", { style: { font: "600 17px var(--win)" }, text: title })); info.appendChild(el("small", { text: small }));
+      if (S.upd === "inst" || S.upd === "checking") info.appendChild(el("div", { class: "pbar" }, [el("i", { style: { width: (S.upd === "checking" ? 40 : S.updP) + "%" } })]));
+      head.appendChild(info);
+      var btn = null;
+      if (S.upd === "idle" || S.upd === "done") btn = el("button", { type: "button", class: "wbtn acc", text: "Перевірити наявність оновлень", onclick: function () { if (S.upd === "done") { toast("Нових оновлень немає"); return; } S.upd = "checking"; save(); renderSet(); setTimeout(function () { S.upd = "avail"; save(); if ($("v-set").classList.contains("on")) renderSet(); }, 1100); } });
+      if (S.upd === "avail") btn = el("button", { type: "button", class: "wbtn acc", text: "Завантажити й установити все", onclick: function () { S.upd = "inst"; S.updP = 0; save(); renderSet(); var iv = setInterval(function () { S.updP = Math.min(100, S.updP + 12); if (S.updP >= 100) { clearInterval(iv); S.upd = "restart"; } save(); if ($("v-set").classList.contains("on")) renderSet(); }, 260); } });
+      if (S.upd === "restart") btn = el("button", { type: "button", class: "wbtn acc", text: "Перезавантажити зараз", onclick: function () { S.rebooting = true; save(); renderSet(); setTimeout(function () { S.rebooting = false; S.upd = "done"; save(); renderSet(); evalAuto("set"); toast("Комп’ютер перезавантажено, оновлення встановлено"); }, 1600); } });
+      if (btn) head.appendChild(btn);
+      c.appendChild(head);
+      if (S.upd === "avail" || S.upd === "inst" || S.upd === "restart") U.forEach(function (u) { c.appendChild(el("div", { class: "srow" }, [el("span", { class: "i", text: "⬇" }), el("div", { class: "tx" }, [el("b", { text: u[0] }), el("small", { text: S.upd === "avail" ? "Очікування завантаження" : S.upd === "inst" ? "Інсталяція — " + S.updP + "%" : "Очікує перезавантаження" })]), el("span", { class: "pill", text: u[1] })])); });
+      c.appendChild(el("div", { class: "srow" }, [el("span", { class: "i", text: "⏸" }), el("div", { class: "tx" }, [el("b", { text: "Призупинити оновлення" }), el("small", { text: "Шкільна політика: призупиняти оновлення безпеки не можна" })]), el("button", { type: "button", class: "wbtn", disabled: true, text: "Призупинити на 1 тиждень" })]));
+    }
+  };
+
+  /* ===================== CMD ===================== */
+  function node(path) { var n = st.cmd.fs; for (var i = 0; i < path.length; i++) { if (!n || n.t !== "d") return null; var key = Object.keys(n.ch).filter(function (k) { return k.toLowerCase() === path[i].toLowerCase(); })[0]; if (!key) return null; n = n.ch[key]; } return n; }
+  function realName(dirNode, name) { return Object.keys(dirNode.ch).filter(function (k) { return k.toLowerCase() === name.toLowerCase(); })[0]; }
+  function resolve(arg) {
+    arg = (arg || "").replace(/^"|"$/g, "").replace(/\//g, "\\");
+    var parts, path;
+    if (/^c:/i.test(arg)) { arg = arg.slice(2); }
+    if (arg.charAt(0) === "\\") { path = []; arg = arg.slice(1); } else path = st.cmd.cwd.slice();
+    parts = arg.split("\\").filter(function (x) { return x && x !== "."; });
+    for (var i = 0; i < parts.length; i++) { if (parts[i] === "..") { if (path.length) path.pop(); } else { var parent = node(path); if (!parent || parent.t !== "d") return null; var rn = realName(parent, parts[i]); path.push(rn || parts[i]); } }
+    return path;
+  }
+  function cwdStr(p) { return "C:\\" + (p || st.cmd.cwd).join("\\"); }
+  function dirOut(path) {
+    var n = node(path), out = [" Том у пристрої C не має мітки.", " Серійний номер тому: 4A2C-1F80", "", " Вміст папки " + cwdStr(path), ""], files = 0, fsz = 0, dirs = 2;
+    out.push("11.12.2026  09:14    <DIR>          ."); out.push("11.12.2026  09:14    <DIR>          ..");
+    Object.keys(n.ch).forEach(function (k) { var x = n.ch[k]; if (x.t === "d") { dirs++; out.push("10.12.2026  15:32    <DIR>          " + k); } else { files++; fsz += x.size; var s = fmt(x.size); out.push("09.12.2026  12:05    " + ("              " + s).slice(-14) + " " + k); } });
+    out.push("               " + files + " файлів " + ("            " + fmt(fsz)).slice(-14) + " байтів"); out.push("               " + dirs + " папок   48 512 225 280 байтів вільно");
+    return out.join("\n");
+  }
+  function cmdRun(line) {
+    var raw = line.trim(), C = st.cmd; if (!raw) return { o: "" };
+    C.hist.push(raw);
+    var m = raw.match(/^(\S+)\s*(.*)$/), cmd = m[1].toLowerCase(), arg = m[2].trim(), argl = arg.toLowerCase();
+    var NOTFOUND = "Системі не вдається знайти вказаний шлях.";
+    switch (cmd) {
+      case "help": return { o: "Команди симулятора (у справжньому cmd їх більше):\n  HOSTNAME     ім’я комп’ютера\n  WHOAMI       хто увійшов у систему\n  IPCONFIG     налаштування мережі (ipconfig /all — докладно, /flushdns — очистити кеш DNS)\n  PING         перевірка зв’язку: ping 8.8.8.8\n  DIR          вміст поточної папки\n  CD           перейти в папку: cd Documents, cd .., cd \\\n  MKDIR (MD)   створити папку\n  COPY         копіювати файл: copy файл папка\n  DEL          видалити файл\n  TASKLIST     список запущених процесів\n  TASKKILL     завершити процес: taskkill /im ім’я.exe /f\n  SYSTEMINFO   відомості про систему\n  SHUTDOWN     вимкнення: shutdown /r /t 60 — перезавантаження через 60 с, shutdown /a — скасувати\n  CLS          очистити екран\n  VER, DATE /T, TIME /T" };
+      case "cls": C.lines = []; return null;
+      case "hostname": return { o: "PC-KAB12-07" };
+      case "whoami": return { o: "school\\student9a" };
+      case "ver": return { o: "\nMicrosoft Windows [Version 10.0.26100.2605]" };
+      case "date": return { o: new Date().toLocaleDateString("uk-UA") };
+      case "time": return { o: new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" }) };
+      case "echo": return { o: arg };
+      case "ipconfig":
+        if (argl === "/flushdns") { C.flushed = true; return { o: "\nНалаштування протоколу IP для Windows\n\nКеш DNS-розпізнавача успішно очищено.", ok: true }; }
+        var base = "\nНалаштування протоколу IP для Windows\n";
+        if (argl === "/all") return { o: base + "\n   Ім’я вузла . . . . . . . . . . . . : PC-KAB12-07\n   Основний DNS-суфікс . . . . . . . : school.local\n   Тип вузла. . . . . . . . . . . . . : Гібридний\n\nАдаптер безпроводової локальної мережі Wi-Fi:\n\n   DNS-суфікс підключення. . . . . . : school.local\n   Опис. . . . . . . . . . . . . . . : Intel(R) Wi-Fi 6 AX201 160MHz\n   Фізична адреса. . . . . . . . . . : 3C-52-82-1A-7F-09\n   DHCP увімкнено. . . . . . . . . . : Так\n   IPv4-адреса. . . . . . . . . . . . : 192.168.1.42(Основна)\n   Маска підмережі . . . . . . . . . : 255.255.255.0\n   Основний шлюз. . . . . . . . . . . : 192.168.1.1\n   DHCP-сервер. . . . . . . . . . . . : 192.168.1.1\n   DNS-сервери. . . . . . . . . . . . : 192.168.1.250" };
+        if (!argl) return { o: base + "\nАдаптер безпроводової локальної мережі Wi-Fi:\n\n   DNS-суфікс підключення. . . . . . : school.local\n   Локальна IPv6-адреса каналу . . . : fe80::4c1a:9b2e:71d3:2a10%12\n   IPv4-адреса. . . . . . . . . . . . : 192.168.1.42\n   Маска підмережі . . . . . . . . . : 255.255.255.0\n   Основний шлюз. . . . . . . . . . . : 192.168.1.1" };
+        return { o: "Помилка: невідомий параметр " + arg + ". Спробуйте ipconfig, ipconfig /all або ipconfig /flushdns.", e: true };
+      case "ping": {
+        if (!arg) return { o: "Використання: ping ім’я_вузла_або_IP-адреса", e: true };
+        var host = arg.split(/\s+/)[0], hl = host.toLowerCase(), isIP = /^\d+\.\d+\.\d+\.\d+$/.test(host);
+        var known = { "192.168.1.1": [1, 64], "8.8.8.8": [14, 117], "1.1.1.1": [12, 57], "192.168.1.250": [2, 64], "192.168.1.42": [0, 128], "127.0.0.1": [0, 128] };
+        if (!isIP) {
+          if (!C.flushed) { C.pings[hl] = 1; return { o: "Під час перевірки зв’язку не вдалося знайти вузол " + host + ". Перевірте ім’я та повторіть спробу.", e: true }; }
+          var ipMap = { "google.com": "142.250.186.78", "youtube.com": "142.250.74.14", "wikipedia.org": "185.15.59.224" }, ip = ipMap[hl] || "93.184.216.34";
+          C.pings[hl] = 2; var o = "\nОбмін пакетами з " + host + " [" + ip + "] з 32 байтами даних:"; for (var i = 0; i < 4; i++) o += "\nВідповідь від " + ip + ": число байтів=32 час=" + (15 + i) + "мс TTL=117"; o += "\n\nСтатистика Ping для " + ip + ":\n    Пакетів: відправлено = 4, отримано = 4, втрачено = 0\n    (0% втрат)\nПриблизний час передачі й отримання:\n    Мінімум = 15мс, Максимум = 18мс, Середнє = 16мс"; return { o: o, ok: true };
+        }
+        C.pings[host] = 1;
+        if (!known[host]) return { o: "\nОбмін пакетами з " + host + " з 32 байтами даних:\nПеревищено інтервал очікування для запиту.\nПеревищено інтервал очікування для запиту.\nПеревищено інтервал очікування для запиту.\nПеревищено інтервал очікування для запиту.\n\nСтатистика Ping для " + host + ":\n    Пакетів: відправлено = 4, отримано = 0, втрачено = 4\n    (100% втрат)", e: true };
+        var k = known[host], out = "\nОбмін пакетами з " + host + " з 32 байтами даних:"; for (var j = 0; j < 4; j++) out += "\nВідповідь від " + host + ": число байтів=32 час" + (k[0] ? "=" + (k[0] + j % 2) : "<1") + "мс TTL=" + k[1]; out += "\n\nСтатистика Ping для " + host + ":\n    Пакетів: відправлено = 4, отримано = 4, втрачено = 0\n    (0% втрат)"; return { o: out, ok: true };
+      }
+      case "dir": { var p = arg ? resolve(arg) : C.cwd, n = p && node(p); if (!n || n.t !== "d") return { o: "Файл не знайдено", e: true }; return { o: dirOut(p) }; }
+      case "cd": case "chdir": {
+        if (!arg) return { o: cwdStr() };
+        var p2 = resolve(arg), n2 = p2 && node(p2); if (!n2) return { o: NOTFOUND, e: true }; if (n2.t !== "d") return { o: "Неправильне ім’я папки.", e: true };
+        var fixed = [], cur = st.cmd.fs; p2.forEach(function (x) { var rn = realName(cur, x); fixed.push(rn); cur = cur.ch[rn]; }); C.cwd = fixed; return { o: "" };
+      }
+      case "mkdir": case "md": {
+        if (!arg) return { o: "Синтаксична помилка в імені файлу, імені папки або мітці тому.", e: true };
+        var p3 = resolve(arg), name = p3.pop(), par = node(p3); if (!par || par.t !== "d") return { o: NOTFOUND, e: true };
+        if (realName(par, name)) return { o: "Піддиректорія або файл " + name + " вже існує.", e: true };
+        par.ch[name] = { t: "d", ch: {} }; return { o: "" };
+      }
+      case "copy": {
+        var a = arg.match(/"[^"]+"|\S+/g) || []; if (a.length < 2) return { o: "Синтаксична помилка в команді.", e: true };
+        var sp = resolve(a[0]), sn = sp && node(sp); if (!sn || sn.t !== "f") return { o: "Системі не вдається знайти вказаний файл.", e: true };
+        var fname = sp[sp.length - 1], dp = resolve(a[1]), dn = dp && node(dp), target, tname;
+        if (dn && dn.t === "d") { target = dn; tname = fname; } else { tname = dp.pop(); target = node(dp); if (!target || target.t !== "d") return { o: NOTFOUND, e: true }; }
+        target.ch[tname] = { t: "f", size: sn.size }; return { o: "        Скопійовано файлів: 1.", ok: true };
+      }
+      case "del": case "erase": {
+        if (!arg) return { o: "Синтаксична помилка в команді.", e: true };
+        var dp2 = resolve(arg), fn = dp2[dp2.length - 1], parent = node(dp2.slice(0, -1)), rn2 = parent && realName(parent, fn);
+        if (!rn2 || parent.ch[rn2].t !== "f") return { o: "Не вдалося знайти " + cwdStr(dp2), e: true };
+        if (/звіт|презентац|фото|нотатки|розклад/i.test(rn2)) { mistake("cmd", "Спроба видалити файл користувача «" + rn2 + "»"); return { o: "Сисадмін не видаляє чужі файли без дозволу власника. Команду скасовано.", e: true }; }
+        delete parent.ch[rn2]; return { o: "" };
+      }
+      case "tasklist": { var o2 = "\nІм’я образу                  PID Ім’я сеансу      № сеансу Використання пам’яті\n========================= ======== ================ ======== ============"; TASKLIST.forEach(function (r) { if (C.killed[r[0].toLowerCase()]) return; o2 += "\n" + (r[0] + "                         ").slice(0, 25) + " " + ("        " + r[1]).slice(-8) + " " + (r[2] + "                ").slice(0, 16) + " " + ("        " + r[3]).slice(-8) + " " + ("         " + fmt(r[4])).slice(-10) + " КБ"; }); return { o: o2 }; }
+      case "taskkill": {
+        var im = arg.match(/\/im\s+("?[^"\s]+"?)/i), pid = arg.match(/\/pid\s+(\d+)/i), row = null;
+        if (im) { var nm = im[1].replace(/"/g, "").toLowerCase(); row = TASKLIST.filter(function (r) { return r[0].toLowerCase() === nm; })[0]; }
+        else if (pid) row = TASKLIST.filter(function (r) { return String(r[1]) === pid[1]; })[0];
+        else return { o: "ПОМИЛКА: Неправильний синтаксис. Приклад: taskkill /im notepad.exe /f", e: true };
+        if (!row || C.killed[row[0].toLowerCase()]) return { o: "ПОМИЛКА: Процес \"" + (im ? im[1] : pid[1]) + "\" не знайдено.", e: true };
+        var low = row[0].toLowerCase();
+        if (["system", "csrss.exe", "svchost.exe", "msmpeng.exe"].indexOf(low) >= 0) { mistake("cmd", "Спроба завершити системний процес " + row[0]); return { o: "ПОМИЛКА: Не вдалося завершити процес \"" + row[0] + "\" з PID " + row[1] + ".\nПричина: Відмовлено в доступі.", e: true }; }
+        if (low === "cmd.exe") return { o: "Цей процес — сам командний рядок. Тоді вікно закриється!", e: true };
+        if (low === "explorer.exe" || low === "winword.exe" || low === "chrome.exe") mistake("cmd", "Завершено процес " + row[0] + ", який був потрібен учителю");
+        C.killed[low] = true; return { o: "УСПІХ: Процес \"" + row[0] + "\" з ідентифікатором " + row[1] + " завершено.", ok: true };
+      }
+      case "systeminfo": return { o: "\nІм’я вузла:                            PC-KAB12-07\nНазва ОС:                              Microsoft Windows 11 Pro\nВерсія ОС:                             10.0.26100 Н/Д збірка 26100\nВиробник ОС:                           Microsoft Corporation\nЗареєстрований власник:                student9a\nЗареєстрована організація:            Ліцей «Гармонія»\nДата початкового встановлення:         02.09.2026, 10:12:44\nЧас завантаження системи:              11.12.2026, 08:03:15\nВиробник системи:                      HP\nМодель системи:                        HP ProBook 450 G8\nТип системи:                           x64-based PC\nПроцесор(и):                           Інстальовано процесорів: 1.\n                                       [01]: Intel64 Family 6 Model 140 ~2419 МГц\nПовний обсяг фізичної пам’яті:         8 192 МБ\nДоступно фізичної пам’яті:             3 105 МБ\nДомен:                                 school.local\nМережеві адаптери:                     Intel(R) Wi-Fi 6 AX201 160MHz" };
+      case "shutdown": {
+        if (/\/a/i.test(argl)) { if (!C.sched) return { o: "Неможливо скасувати завершення роботи системи, оскільки завершення роботи не виконується.(1116)", e: true }; C.sched = false; C.aborted = true; C.notif = "Вихід із системи скасовано"; return { o: "", ok: true }; }
+        if (/\/s|\/r/i.test(argl)) {
+          var tm = argl.match(/\/t\s+(\d+)/), sec = tm ? +tm[1] : 30;
+          if (sec < 20) { mistake("cmd", "Спроба вимкнути комп’ютер посеред уроку (" + raw + ")"); return { o: "Симулятор не виконав команду: комп’ютер вимкнувся б посеред уроку, і учні втратили б роботу!", e: true }; }
+          C.sched = true; C.schedEver = true; C.notif = "Windows буде завершено через " + (sec >= 60 ? Math.round(sec / 60) + " хв" : sec + " с") + ". Збережіть свою роботу."; return { o: "" };
+        }
+        return { o: "Використання: shutdown /r /t 60 (перезавантаження), shutdown /s /t 60 (вимкнення), shutdown /a (скасувати)", e: true };
+      }
+      case "notepad": case "calc": case "mspaint": return { o: "" };
+      default: return { o: "'" + m[1] + "' не розпізнано як внутрішню або зовнішню команду,\nвиконувану програму або пакетний файл.", e: true };
+    }
+  }
+  var histIdx = -1;
+  function renderCmd() {
+    var box = $("win-cmd"); box.innerHTML = ""; var C = st.cmd;
+    var w = el("div", { class: "w11", style: { position: "relative" } });
+    w.appendChild(el("div", { class: "tb", style: { background: "#1b1b1b", color: "#ddd" } }, [el("span", { class: "lg", style: { background: "#000", border: "1px solid #555" }, text: ">_" }), document.createTextNode("Командний рядок"), el("span", { class: "ctl" }, [el("span", { text: "—" }), el("span", { text: "▢" }), el("span", { text: "✕" })])]));
+    var scr = el("div", { class: "term", id: "term", onclick: function () { var i = $("cmdin"); if (i) i.focus(); } });
+    scr.appendChild(document.createTextNode("Microsoft Windows [Version 10.0.26100.2605]\n(c) Корпорація Майкрософт (Microsoft Corporation). Усі права захищено.\n\n"));
+    C.lines.forEach(function (l) { scr.appendChild(el("span", { class: "pr", text: l.p + ">" + l.c + "\n" })); if (l.o) scr.appendChild(el("span", { class: l.e ? "err" : l.ok ? "okt" : "", text: l.o + "\n" })); scr.appendChild(document.createTextNode("\n")); });
+    var inp = el("input", { type: "text", id: "cmdin", "aria-label": "Команда", autocomplete: "off", spellcheck: "false", autocapitalize: "off", autocorrect: "off" });
+    scr.appendChild(el("div", { class: "tline" }, [el("span", { text: cwdStr() + ">" }), inp]));
+    w.appendChild(scr);
+    function run() { var v = inp.value, p = cwdStr(), r = cmdRun(v); histIdx = -1; if (r) C.lines.push({ p: p, c: v, o: r.o, e: r.e, ok: r.ok }); if (C.lines.length > 60) C.lines = C.lines.slice(-60); save(); renderCmd(); evalAuto("cmd"); setTimeout(function () { var t = $("term"); if (t) t.scrollTop = t.scrollHeight; var i = $("cmdin"); if (i && matchMedia("(pointer: fine)").matches) i.focus(); }, 0); }
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") run();
+      if (e.key === "ArrowUp" && C.hist.length) { e.preventDefault(); histIdx = histIdx < 0 ? C.hist.length - 1 : Math.max(0, histIdx - 1); inp.value = C.hist[histIdx]; }
+      if (e.key === "ArrowDown" && histIdx >= 0) { e.preventDefault(); histIdx = Math.min(C.hist.length - 1, histIdx + 1); inp.value = C.hist[histIdx]; }
+    });
+    var ch = el("div", { class: "chips" });
+    ch.appendChild(el("button", { type: "button", class: "run", text: "⏎ Виконати", onclick: run }));
+    ["hostname", "whoami", "ipconfig", "ipconfig /all", "ping ", "dir", "cd ", "cd ..", "mkdir ", "copy ", "del ", "tasklist", "taskkill /im ", "systeminfo", "shutdown ", "help", "cls"].forEach(function (c) { ch.appendChild(el("button", { type: "button", text: c.trim() + (c.slice(-1) === " " ? " …" : ""), onclick: function () { inp.value = c; inp.focus(); if (c.slice(-1) !== " ") run(); } })); });
+    w.appendChild(ch);
+    if (C.notif) { var nf = el("div", { class: "notif" }, [el("b", { text: "Вихід із системи" }), document.createTextNode(C.notif), el("div", { style: { "margin-top": "8px", "text-align": "right" } }, [el("button", { type: "button", class: "wbtn", text: "Закрити", onclick: function () { C.notif = ""; save(); renderCmd(); } })])]); w.appendChild(nf); }
+    box.appendChild(w);
+    box.appendChild(el("div", { class: "sheet", style: { "margin-top": "16px" } }, [el("h3", { text: "Шпаргалка команд" }), el("div", { class: "cheat", html: "<div><code>hostname</code> — ім’я ПК</div><div><code>whoami</code> — хто увійшов</div><div><code>ipconfig</code> — IP-адреса, шлюз</div><div><code>ipconfig /all</code> — MAC-адреса, DNS</div><div><code>ping 8.8.8.8</code> — перевірка зв’язку</div><div><code>ipconfig /flushdns</code> — очистити кеш DNS</div><div><code>dir</code> — вміст папки</div><div><code>cd Назва</code> · <code>cd ..</code> — перехід</div><div><code>mkdir Назва</code> — нова папка</div><div><code>copy файл папка</code> — копіювати</div><div><code>del файл</code> — видалити</div><div><code>tasklist</code> · <code>taskkill /im ім’я /f</code></div><div><code>systeminfo</code> — відомості про систему</div><div><code>shutdown /r /t 60</code> · <code>shutdown /a</code></div>" })]));
+    setTimeout(function () { var t = $("term"); if (t) t.scrollTop = t.scrollHeight; }, 0);
+  }
+
+  /* ===================== sims, tabs ===================== */
+  function renderSim(sim) { if (sim === "tm") renderTM(); else if (sim === "set") renderSet(); else renderCmd(); }
+  var SIMS = [["tm", "Диспетчер завдань", "#0067c0", "TM", "Процеси, продуктивність, автозавантаження"], ["set", "Параметри Windows", "#555", "⚙", "Екран, принтери, Wi‑Fi, облікові записи, оновлення"], ["cmd", "Командний рядок", "#111", ">_", "Мережа, файли, процеси, вимкнення"]];
+  var TABS = [["start", "Старт"], ["tm", "Диспетчер завдань"], ["set", "Параметри"], ["cmd", "Командний рядок"], ["real", "Бонус: справжній ПК"], ["report", "Звіт"]];
+  var VIEWS = TABS.map(function (t) { return t[0]; }).concat(["teacher"]);
+  function renderTop() {
+    var b = $("tabs"), cur = location.hash.slice(1) || "start"; b.innerHTML = "";
+    TABS.forEach(function (t) { var cnt = TASKS[t[0]] ? " " + doneN(t[0]) + "/" + TASKS[t[0]].length : ""; b.appendChild(el("button", { type: "button", class: "tab", "aria-current": cur === t[0] ? "page" : null, onclick: function () { go(t[0]); } }, [document.createTextNode(t[1]), cnt ? el("em", { text: cnt }) : null])); });
+    var all = allTasks(), d = all.filter(function (t) { return st.done[t.id]; }).length; $("score").textContent = d + "/" + all.length + " ✓";
+  }
+  function go(id) { if (location.hash.slice(1) === id) show(); else location.hash = id; }
+  function show() {
+    var id = location.hash.slice(1); if (VIEWS.indexOf(id) < 0) id = "start";
+    $("hero").style.display = id === "start" ? "" : "none";
+    VIEWS.forEach(function (v) { $("v-" + v).classList.toggle("on", v === id); });
+    if (TASKS[id]) { buildLab(id); renderSim(id); renderPanel(id); }
+    if (id === "start") renderStart(); if (id === "real") renderReal(); if (id === "report") renderReport(); if (id === "teacher") renderTeacher();
+    renderTop(); if (id !== "start") window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", show);
+  document.addEventListener("click", function (e) { var x = e.target.closest && e.target.closest("[data-go]"); if (x) go(x.getAttribute("data-go")); });
+  function renderStart() {
+    var g = $("simcards"); g.innerHTML = "";
+    SIMS.forEach(function (s) { var d = doneN(s[0]), n = TASKS[s[0]].length; g.appendChild(el("button", { type: "button", class: "simcard", onclick: function () { go(s[0]); } }, [el("div", { class: "ic", style: { background: s[2] }, text: s[3] }), el("b", { text: s[1] }), el("span", { class: "note", text: s[4] }), el("span", { style: { font: "700 13px var(--mono)" }, text: d + " з " + n + " завдань" }), el("div", { class: "bar" }, [el("i", { style: { width: (d / n * 100) + "%" } })])])); });
+  }
+  function renderReal() {
+    var b2 = $("realq"); b2.innerHTML = "";
+    REAL.forEach(function (q, i) { var inp = el("input", { type: "text", value: st.real[i] || "", placeholder: "Твоя відповідь", "aria-label": "Відповідь " + (i + 1) }); inp.addEventListener("input", function () { st.real[i] = inp.value; save(); }); b2.appendChild(el("div", { class: "q" }, [el("b", { text: (i + 1) + ". " + q }), inp])); });
+  }
+  function grade() { var all = allTasks(), d = all.filter(function (t) { return st.done[t.id]; }).length; var g = Math.round(d / all.length * 12); g -= Math.min(2, Math.floor(st.mist.length / 2)); return Math.max(1, Math.min(12, g)); }
+  function renderReport() {
+    var all = allTasks(), d = all.filter(function (t) { return st.done[t.id]; }).length, m = $("repMain"); m.innerHTML = "";
+    m.appendChild(el("div", { class: "note", text: "Черговий сисадмін" })); m.appendChild(el("h3", { style: { "font-size": "26px" }, text: st.name || "— впиши ім’я на старті —" }));
+    m.appendChild(el("div", { class: "row", style: { "align-items": "flex-end", margin: "10px 0" } }, [el("div", { class: "big", text: d + "/" + all.length }), el("div", { class: "note", text: "завдань виконано" })]));
+    var t = el("table", { class: "tbl" });
+    SIMS.forEach(function (s) { t.appendChild(el("tr", null, [el("td", { text: s[1] }), el("td", { text: doneN(s[0]) + " з " + TASKS[s[0]].length })])); });
+    var rf = REAL.filter(function (q, i) { return (st.real[i] || "").trim(); }).length;
+    t.appendChild(el("tr", null, [el("td", { text: "Бонус: справжній ПК" }), el("td", { text: rf + " з " + REAL.length })]));
+    t.appendChild(el("tr", null, [el("td", { text: "Використано підказок" }), el("td", { text: String(hintN()) })]));
+    t.appendChild(el("tr", null, [el("td", { text: "Ризиковані дії" }), el("td", { text: String(st.mist.length), style: { color: st.mist.length ? "var(--bad)" : "var(--ok)", "font-weight": "700" } })]));
+    t.appendChild(el("tr", null, [el("td", { text: "Орієнтовна оцінка" }), el("td", { text: grade() + " з 12", style: { "font-weight": "800" } })]));
+    m.appendChild(t);
+    m.appendChild(el("p", { class: "note", style: { "margin-top": "10px" }, text: "Оцінку остаточно виставляє вчитель. Кожні дві ризиковані дії знижують орієнтовну оцінку на бал (не більше ніж на 2)." }));
+    var dd = $("repDetail"); dd.innerHTML = ""; dd.appendChild(el("h3", { text: "Ризиковані дії" }));
+    if (!st.mist.length) dd.appendChild(el("p", { class: "note", text: "Жодної. Обережний сисадмін — найкращий сисадмін!" }));
+    st.mist.forEach(function (x) { dd.appendChild(el("div", { class: "msg bad", text: x.t })); });
+    dd.appendChild(el("h3", { style: { "margin-top": "18px" }, text: "Що ще не виконано" }));
+    var left = all.filter(function (x) { return !st.done[x.id]; });
+    if (!left.length) dd.appendChild(el("div", { class: "msg ok", text: "Усе виконано! Ти справжній сисадмін." }));
+    left.slice(0, 12).forEach(function (x) { var sim = TASKS.tm.indexOf(x) >= 0 ? "tm" : TASKS.set.indexOf(x) >= 0 ? "set" : "cmd"; dd.appendChild(el("button", { type: "button", class: "ti", onclick: function () { st.cur[sim] = x.id; save(); go(sim); } }, [el("span", { class: "n", text: "→" }), el("span", { text: x.t })])); });
+    if (left.length > 12) dd.appendChild(el("p", { class: "note", text: "…і ще " + (left.length - 12) + "." }));
+  }
+  function renderTeacher() {
+    var t = $("teach"); if (t.childNodes.length) return;
+    t.appendChild(el("h3", { text: "План (45 хв)" })); t.appendChild(el("p", { text: "0–3 БЖД і старт · 3–16 Диспетчер завдань (11 завдань) · 16–31 Параметри (14) · 31–44 Командний рядок (14) · бонус для тих, хто має доступ до справжнього ПК. Тим, хто швидко закінчив, — бонусні завдання на реальному комп’ютері." }));
+    t.appendChild(el("h3", { style: { "margin-top": "14px" }, text: "Відповіді на завдання з введенням і вибором" }));
+    t.appendChild(el("ul", null, ["Диспетчер: 1 — Ctrl+Shift+Esc; 2 — зняти MegaRacer 3D; 3 — ЦП; 5 — після закриття гри найбільше пам’яті в Chrome; 6 — відсоток пам’яті залежить від закритих програм (зараховується ±2); 7 — FreeVPN Updater; 8 — Провідник → Перезапустити; 9 — вимкнути Spotify, FreeVPN Updater, Game Launcher; 10 — student9a; 11 — частина Windows.", "Параметри: 1 — 8 ГБ; 2 — PC-KAB12-07; принтер — спершу вимкнути керування Windows; Wi‑Fi School_Staff, пароль Harmony2026; новий користувач — стандартний, пароль ≥ 8 символів.", "Командний рядок: 1 — PC-KAB12-07; 2 — school\\student9a; 3 — 192.168.1.42; 4 — 192.168.1.1; 5 — 3C-52-82-1A-7F-09; 7 — DNS; 8 — ipconfig /flushdns, потім ping google.com; 9 — 24576 байтів; 10 — cd Documents, mkdir Backup, copy Проєкти\\звіт.docx Backup; 11 — cd ..\\Downloads, del setup_freegames.exe; 12 — taskkill /im MegaRacer.exe /f; 13 — 02.09.2026; 14 — shutdown /r /t 60, shutdown /a."].map(function (x) { return el("li", { text: x, style: { margin: "0 0 8px" } }); })));
+    t.appendChild(el("p", { class: "note", text: "Ризиковані дії, які потрапляють у звіт: завершення системних процесів і потрібних програм, вимкнення автозапуску антивіруса, видалення «Завантажень», відкритий Wi‑Fi, права адміністратора учням, видалення облікового запису учня, видалення файлів користувача, вимкнення ПК посеред уроку." }));
+  }
+  $("printBtn").addEventListener("click", function () { try { window.print(); } catch (e) {} });
+  var arm = false; $("resetBtn").addEventListener("click", function () { if (!arm) { arm = true; $("resetBtn").textContent = "Точно? Натисни ще раз"; setTimeout(function () { arm = false; $("resetBtn").textContent = "Почати спочатку"; }, 4000); return; } var n = st.name; st = defaults(); st.name = n; st.cmd.fs = makeFS(); save(); location.hash = "start"; location.reload(); });
+  $("who").value = st.name; $("who").addEventListener("input", function () { st.name = $("who").value; save(); });
+  if (st.set.rebooting) st.set.rebooting = false; if (st.set.upd === "checking") st.set.upd = "idle"; if (st.set.upd === "inst") st.set.upd = "avail";
+  show();
+})();
+</script>
+</body>
+</html>
